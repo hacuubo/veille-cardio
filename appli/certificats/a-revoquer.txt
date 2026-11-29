@@ -1,0 +1,4 @@
+# Certificats Apple à révoquer : un identifiant par ligne, décidé par Robin.
+# Modifier ce fichier sur appli-beta lance .github/workflows/appli-certificats.yml
+# (liste des certificats, puis révocation des seuls certificats de développement listés ici).
+# Demande du 29/11/2026 : liste seule, rien à révoquer pour l'instant.

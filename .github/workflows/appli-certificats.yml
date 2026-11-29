@@ -1,0 +1,36 @@
+# Application iPhone Pause Cardio — certificats Apple (liste et révocation décidée par Robin)
+#
+# Déclenché UNIQUEMENT par une modification de appli/certificats/ sur la branche appli-beta.
+# Liste les certificats du compte ; si appli/certificats/a-revoquer.txt contient des id
+# (un par ligne, lignes « # » ignorées), révoque ces certificats-là, et seulement s'ils sont
+# des certificats de DÉVELOPPEMENT. Ne touche ni au site, ni au courriel, ni à la routine.
+name: Appli iPhone (certificats)
+
+on:
+  push:
+    branches: [appli-beta]
+    paths:
+      - 'appli/certificats/**'
+
+permissions:
+  contents: read
+
+jobs:
+  certificats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+      APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Révoquer les certificats décidés
+        run: |
+          IDS=$(grep -v '^\s*#' appli/certificats/a-revoquer.txt 2>/dev/null | tr -d ' \r' | grep -v '^$' | paste -sd, -)
+          if [ -n "$IDS" ]; then node appli/outils/certificats.mjs --revoquer="$IDS"; else echo "RIEN aucun certificat à révoquer"; fi
+      - name: Lister les certificats
+        run: node appli/outils/certificats.mjs --lister

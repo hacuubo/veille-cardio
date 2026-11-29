@@ -9,6 +9,7 @@
  * Ce qu'il ajoute, tout sous la classe « pc-appli » posée sur <html> :
  *  - les marges de l'encoche et de la barre d'accueil (hauteur fournie par iOS) ;
  *  - une barre d'onglets en bas : Accueil, Favoris, Cette semaine, Lus, Réglages ;
+ *  - l'accueil « Le fil » : pastilles des surspécialités, bloc de la semaine, dernières parutions ;
  *  - une feuille « Cette semaine » : la liste du dernier courriel (reprise du bandeau du site) ;
  *  - un haut de page allégé : sans le bandeau « Cette semaine », sans l'encart d'inscription
  *    replié du haut (la version dépliée reste en bas de page), sans les puces d'années ;
@@ -52,7 +53,51 @@
     'html.pc-appli .recent, html.pc-appli #filters, html.pc-appli .abo:not(.plein) { display: none !important; }',
     /* surspécialités masquées par le lecteur : seulement à l'accueil, pas pendant une
        recherche ni dans les listes Favoris et Lus */
-    'html.pc-appli body:not(.searching):not(.vue-part) section.spec.pc-masquee:not(.pc-montree) { display: none !important; }',
+    'html.pc-appli body:not(.searching):not(.vue-part) section.spec.pc-masquee:not(.pc-montree):not(.pc-courante) { display: none !important; }',
+
+    /* ---- accueil « Le fil » : pastilles, semaine, dernières parutions ---- */
+    /* à l'accueil, les tiroirs du site laissent la place au fil ; ils reviennent pour une
+       recherche, les listes Favoris et Lus, et la page d'une surspécialité */
+    'html.pc-appli body.pc-accueil-fil section.spec, html.pc-appli body.pc-accueil-fil .site-head .sub { display: none !important; }',
+    'html.pc-appli body.pc-vue-spec section.spec:not(.pc-courante) { display: none !important; }',
+    '.pc-fil { display: none; }',
+    'html.pc-appli body.pc-accueil-fil .pc-fil { display: block; }',
+    '.pc-pastilles { display: flex; gap: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;',
+    '  margin: 4px -20px 16px; padding: 4px 20px; }',
+    '.pc-pastilles::-webkit-scrollbar { display: none; }',
+    '.pc-pastille-spec { flex: none; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 6px;',
+    '  border: 0; background: none; padding: 0; font: inherit; color: var(--text-primary, #0b0b0b); }',
+    '.pc-pastille-spec .pc-anneau { width: 60px; height: 60px; box-sizing: border-box; border-radius: 50%; padding: 3px;',
+    '  border: 3px solid var(--grid, #e1e0d9); display: flex; }',
+    '.pc-pastille-spec.pc-vive .pc-anneau { border-color: var(--pc-c); }',
+    '.pc-pastille-spec .pc-coeur { flex: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center;',
+    '  background: color-mix(in srgb, var(--pc-c) 15%, transparent); font-size: 17px; font-weight: 800;',
+    '  color: color-mix(in srgb, var(--pc-c) 72%, #000); }',
+    '.pc-pastille-spec .pc-nom { font-size: 11.5px; font-weight: 600; white-space: nowrap; }',
+    '.pc-sem-hero { background: #141412; color: #f2f1ea; border-radius: 22px; padding: 18px; margin-bottom: 20px; }',
+    '.pc-sem-hero .pc-sh-sur { margin: 0 0 2px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #e2564f; }',
+    '.pc-sem-hero .pc-sh-titre { margin: 0 0 12px; font-size: 20px; font-weight: 700; }',
+    '.pc-sem-hero button { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; border: 0;',
+    '  background: none; color: inherit; font: inherit; font-size: 14.5px; line-height: 1.38; padding: 7px 0; }',
+    '.pc-sem-hero .pc-pt { width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; flex: none; }',
+    '.pc-fil-titre { margin: 0 2px 10px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted, #898781); }',
+    '.pc-fil-liste { display: flex; flex-direction: column; gap: 10px; }',
+    '.pc-carte-fil { display: block; width: 100%; text-align: left; font: inherit; color: var(--text-primary, #0b0b0b);',
+    '  background: var(--surface-1, #fcfcfb); border: 1px solid var(--grid, #e1e0d9); border-radius: 18px; padding: 14px 16px; }',
+    '.pc-carte-fil.pc-lu { opacity: .55; }',
+    '.pc-cf-haut { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }',
+    '.pc-cf-spec { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;',
+    '  color: color-mix(in srgb, var(--pc-c) 72%, #000); }',
+    '.pc-cf-date { font-size: 12px; color: var(--text-muted, #898781); white-space: nowrap; }',
+    '.pc-cf-titre { display: block; font-size: 16px; font-weight: 700; line-height: 1.3; margin-bottom: 4px; }',
+    '.pc-cf-meta { display: block; font-size: 13px; line-height: 1.35; color: var(--text-muted, #898781); }',
+    '.pc-plus { display: block; width: 100%; margin: 14px 0 8px; height: 46px; border: 1px solid var(--grid, #e1e0d9);',
+    '  border-radius: 14px; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--text-primary, #0b0b0b); }',
+    '.pc-retour-fil { position: fixed; left: 12px; top: calc(var(--pc-haut) + 8px); z-index: 160; border: 0; border-radius: 999px;',
+    '  padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; background: var(--text-primary, #141412);',
+    '  color: var(--page, #fff); box-shadow: 0 2px 8px rgba(0,0,0,.18); display: none; }',
+    'html.pc-appli body.pc-vue-spec .pc-retour-fil { display: block; }',
+    'html.pc-appli body.pc-vue-spec .wrap { padding-top: 56px; }',
     /* « Cette semaine » : la surspécialité de chaque sortie, dans sa couleur */
     '.pc-sem-item { border-left: 4px solid var(--pc-coul, transparent) !important; }',
     '.pc-sem-spec { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;',
@@ -248,6 +293,7 @@
     if (affichee) masquees.delete(code); else masquees.add(code);
     garderListe('pc-appli-masquees', Array.from(masquees));
     peindreMasquees();
+    rendreFilPlusTard();
   }
 
   function sections() { return Array.prototype.slice.call(document.querySelectorAll('section.spec')); }
@@ -289,6 +335,7 @@
     garderListe('pc-appli-suivies', Array.from(suivies));
     peindreSuivies();
     ranger();
+    rendreFilPlusTard();
     if (lire('pc-appli-notif') === 'oui') abonnerSpec(code, oui);
   }
 
@@ -545,6 +592,7 @@
       var est = p.getAttribute('aria-pressed') === 'true';
       if (veut !== est) p.click();
     });
+    rendreFilPlusTard();
   }
   function reprendreAnnees() {
     var connues = pucesAnnees().map(function (p) { return p.dataset.v; });
@@ -612,6 +660,7 @@
     // une sortie d'une surspécialité masquée de l'accueil reste consultable d'ici
     var sec = carte && carte.closest('section.spec');
     if (sec && sec.classList.contains('pc-masquee')) sec.classList.add('pc-montree');
+    if (carte && !puceActive('fav') && !puceActive('lus')) montrerSpec(carte.dataset.spec);
     item.click();   // le site ouvre le tiroir, déplie la fiche et la fait venir à l'écran
     peindreOnglets();
   }
@@ -696,6 +745,8 @@
     if (onglet === 'accueil') {
       effacerRecherche(); vueTout();
       document.querySelectorAll('section.spec.pc-montree').forEach(function (s) { s.classList.remove('pc-montree'); });
+      quitterSpec();
+      rendreFil();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (onglet === 'favoris' || onglet === 'lus') {
       effacerRecherche();
@@ -727,7 +778,7 @@
     if (f && f.closest('.row')) f.closest('.row').classList.add('pc-masque');
 
     // l'onglet suit l'état du site : puces, recherche, compteurs
-    var veille = new MutationObserver(peindreOnglets);
+    var veille = new MutationObserver(function () { peindreOnglets(); appliquerMode(); rendreFilPlusTard(); });
     ['fav', 'lus'].forEach(function (k) { var p = puce(k); if (p) veille.observe(p, { attributes: true, attributeFilter: ['aria-pressed'] }); });
     ['nfav', 'nlus'].forEach(function (id) { var n = document.getElementById(id); if (n) veille.observe(n, { childList: true, characterData: true, subtree: true }); });
     // la liste de la semaine arrive après coup (semaine.json) : on repeint la pastille
@@ -753,6 +804,157 @@
     else document.body.insertBefore(b, document.body.firstChild);
   }
 
+  // ---------- accueil « Le fil » (proposition 2, retenue le 29/11/2026) ----------
+  // En haut, une pastille par surspécialité (épinglées d'abord, anneau coloré s'il y a du
+  // nouveau cette semaine) ; puis le bloc « Cette semaine » ; puis les dernières parutions,
+  // toutes surspécialités mêlées, de la plus récente à la plus ancienne. Toucher une pastille
+  // ouvre la page de la surspécialité (le tiroir du site, seul) ; toucher une carte ouvre la
+  // fiche à sa place. Les tiroirs du site restent la vue des recherches, Favoris et Lus.
+  var COURTS = { rythmo: 'Rythmo.', interv: 'Interv.', imagerie: 'Imagerie', ic: 'Insuff. card.', usic: 'USIC',
+    cmh: 'Cardiomyo.', prev: 'Prévention', sport: 'Sport', onco: 'Onco.' };
+  var MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  var specCourante = null;
+  var filMax = 20;
+
+  function anneesChoisies() {
+    var a = pucesAnnees().filter(function (p) { return p.getAttribute('aria-pressed') === 'true'; }).map(function (p) { return p.dataset.v; });
+    return a.length ? a : pucesAnnees().slice(0, 1).map(function (p) { return p.dataset.v; });
+  }
+  function couleurDe(code) {
+    var s = document.querySelector('section.spec[data-spec="' + code + '"]');
+    return s ? couleurSpec(s) : 'var(--text-muted)';
+  }
+  function texte(html) { var d = document.createElement('div'); d.innerHTML = html || ''; return d.textContent.trim(); }
+  function dateCourte(iso) {
+    if (!iso) return '';
+    var p = iso.split('-').map(Number);
+    return (p[2] === 1 ? '1er' : p[2]) + ' ' + MOIS_COURTS[p[1] - 1];
+  }
+
+  function appliquerMode() {
+    var corps = document.body;
+    var autre = corps.classList.contains('searching') || corps.classList.contains('vue-part');
+    var fil = !autre && !specCourante;
+    var spec = !autre && !!specCourante;
+    if (corps.classList.contains('pc-accueil-fil') !== fil) corps.classList.toggle('pc-accueil-fil', fil);
+    if (corps.classList.contains('pc-vue-spec') !== spec) corps.classList.toggle('pc-vue-spec', spec);
+  }
+  function montrerSpec(code) {
+    specCourante = code;
+    sections().forEach(function (s) { s.classList.toggle('pc-courante', s.dataset.spec === code); });
+    var sec = document.querySelector('section.spec[data-spec="' + code + '"]');
+    appliquerMode();
+    if (sec && !sec.classList.contains('ouvert')) { var t = sec.querySelector('.spec-h'); if (t) t.click(); }
+  }
+  function quitterSpec() {
+    specCourante = null;
+    sections().forEach(function (s) { s.classList.remove('pc-courante'); });
+    appliquerMode();
+  }
+  function ouvrirCarte(carte) {
+    effacerRecherche();
+    if (carte.classList.contains('fav')) { if (!puceActive('fav')) puce('fav').click(); }
+    else if (carte.classList.contains('lu')) { if (!puceActive('lus')) puce('lus').click(); }
+    else { vueTout(); montrerSpec(carte.dataset.spec); }
+    var sec = carte.closest('section.spec');
+    if (sec && !sec.classList.contains('ouvert')) { var t = sec.querySelector('.spec-h'); if (t) t.click(); }
+    setTimeout(function () {
+      if (!carte.classList.contains('exp')) { var r = carte.querySelector('.artrow'); if (r) r.click(); }
+      setTimeout(function () { allerA(carte); }, 260);
+    }, 60);
+    peindreOnglets();
+  }
+
+  var minuterieFil = null;
+  function rendreFilPlusTard() { clearTimeout(minuterieFil); minuterieFil = setTimeout(rendreFil, 120); }
+
+  function rendreFil() {
+    var fil = document.querySelector('.pc-fil');
+    if (!fil) return;
+    var annees = anneesChoisies();
+    var cartes = Array.prototype.slice.call(document.querySelectorAll('article.card[data-spec]')).filter(function (c) {
+      return annees.indexOf(c.dataset.year) !== -1 && !masquees.has(c.dataset.spec);
+    });
+    var nouveautes = new Set(itemsSemaine().map(function (it) { var c = carteDe(it); return c && c.dataset.spec; }).filter(Boolean));
+
+    // pastilles : surspécialités affichées, épinglées d'abord, puis l'ordre du site
+    var pastilles = sections().filter(function (s) { return !masquees.has(s.dataset.spec); }).map(function (s) {
+      var code = s.dataset.spec;
+      var n = cartes.filter(function (c) { return c.dataset.spec === code; }).length;
+      return '<button type="button" class="pc-pastille-spec' + (nouveautes.has(code) || suivies.has(code) ? ' pc-vive' : '')
+        + '" data-spec="' + code + '" style="--pc-c:' + couleurSpec(s) + '" aria-label="' + echapper(nomSpec(s) + ', ' + n + ' sorties') + '">'
+        + '<span class="pc-anneau"><span class="pc-coeur">' + n + '</span></span>'
+        + '<span class="pc-nom">' + echapper(COURTS[code] || nomSpec(s)) + '</span></button>';
+    }).join('');
+
+    // bloc « Cette semaine » : la liste du dernier courriel
+    var h = document.querySelector('.recent-h');
+    var titreSem = h && h.querySelector('b') ? h.querySelector('b').textContent : 'Cette semaine';
+    var items = itemsSemaine();
+    var semaine = items.length ? '<section class="pc-sem-hero" aria-label="' + echapper(titreSem) + '">'
+      + '<p class="pc-sh-sur">' + echapper(titreSem) + '</p>'
+      + '<p class="pc-sh-titre">' + items.length + (items.length > 1 ? ' nouvelles sorties' : ' nouvelle sortie') + '</p>'
+      + items.map(function (it, i) {
+          var fr = it.querySelector('.r-fr'), point = it.querySelector('.r-dot');
+          return '<button type="button" data-i="' + i + '"><span class="pc-pt" style="background:' + (point ? point.style.background : '') + '"></span>'
+            + '<span>' + echapper(fr ? fr.textContent : titreItem(it)) + '</span></button>';
+        }).join('') + '</section>' : '';
+
+    // dernières parutions
+    var triees = cartes.slice().sort(function (a, b) { return (b.dataset.paru || '').localeCompare(a.dataset.paru || ''); });
+    var liste = triees.slice(0, filMax).map(function (c) {
+      var sec = c.closest('section.spec');
+      var fr = c.querySelector('.art-fr'), sub = c.querySelector('.art-sub'), titre = c.querySelector('.art-title');
+      var meta = sub ? sub.textContent.split(' · ').filter(function (x, i) { return i !== 1; }).join(' · ') : '';
+      return '<button type="button" class="pc-carte-fil' + (c.classList.contains('lu') ? ' pc-lu' : '') + '" data-id="' + echapper(c.id)
+        + '" style="--pc-c:' + (sec ? couleurSpec(sec) : '') + '">'
+        + '<span class="pc-cf-haut"><span class="pc-cf-spec">' + echapper(sec ? nomSpec(sec) : '')
+        + (c.classList.contains('fav') ? ' ★' : '') + '</span><span class="pc-cf-date">' + dateCourte(c.dataset.paru) + '</span></span>'
+        + '<span class="pc-cf-titre">' + echapper(fr && fr.textContent.trim() ? fr.textContent : (titre ? titre.textContent : '')) + '</span>'
+        + '<span class="pc-cf-meta">' + echapper(meta) + '</span></button>';
+    }).join('');
+
+    fil.innerHTML = '<div class="pc-pastilles" role="list">' + pastilles + '</div>' + semaine
+      + '<h2 class="pc-fil-titre">Dernières parutions</h2><div class="pc-fil-liste">' + liste + '</div>'
+      + (triees.length > filMax ? '<button type="button" class="pc-plus">Afficher plus</button>' : '');
+
+    fil.querySelectorAll('.pc-pastille-spec').forEach(function (b) {
+      b.addEventListener('click', function () { effacerRecherche(); vueTout(); montrerSpec(b.dataset.spec); window.scrollTo(0, 0); peindreOnglets(); });
+    });
+    fil.querySelectorAll('.pc-sem-hero button').forEach(function (b) {
+      b.addEventListener('click', function () { ouvrirArticle(items[Number(b.dataset.i)]); });
+    });
+    fil.querySelectorAll('.pc-carte-fil').forEach(function (b) {
+      b.addEventListener('click', function () { var c = document.getElementById(b.dataset.id); if (c) ouvrirCarte(c); });
+    });
+    var plus = fil.querySelector('.pc-plus');
+    if (plus) plus.addEventListener('click', function () { filMax += 20; rendreFil(); });
+  }
+
+  function poserFil() {
+    if (document.querySelector('.pc-fil')) return;
+    var fil = document.createElement('div');
+    fil.className = 'pc-fil';
+    var recherche = document.querySelector('.searchbar');
+    if (recherche && recherche.parentNode) recherche.parentNode.insertBefore(fil, recherche.nextSibling);
+    else { var s = sections()[0]; if (s) s.parentNode.insertBefore(fil, s); }
+    var retour = document.createElement('button');
+    retour.type = 'button';
+    retour.className = 'pc-retour-fil';
+    retour.textContent = '‹ Accueil';
+    retour.addEventListener('click', function () { quitterSpec(); rendreFil(); window.scrollTo(0, 0); peindreOnglets(); });
+    document.body.appendChild(retour);
+    // la recherche et les listes du site changent la classe du corps de page : on suit
+    new MutationObserver(appliquerMode).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    rendreFil();
+    appliquerMode();
+    // arrivée sur un article précis (lien d'un courriel, partage) : on montre sa surspécialité
+    var cible = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (cible && cible.classList.contains('card') && !cible.classList.contains('fav') && !cible.classList.contains('lu')) {
+      montrerSpec(cible.dataset.spec);
+    }
+  }
+
   // ---------- mise en place, une fois la page du site construite ----------
   var fait = false;
   function demarrer() {
@@ -774,6 +976,7 @@
     peindreMasquees();
     reprendreAnnees();
     poserOnglets();
+    poserFil();
     entretenirNotif();
     // arrivée par une notification : on ouvre directement la liste de la semaine,
     // une fois semaine.json lu par le site

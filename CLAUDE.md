@@ -539,6 +539,11 @@ Le site n'existe que pour être trouvé et repris. Quatre pièces, toutes à la 
   page que Google lit pour juger du sérieux d'un site médical. **Écrite à la main, pas régénérée.**
   Liée depuis le pied de page du tableau de bord et de chaque page d'article, et dans `sitemap.xml`.
 - **`404.html`** : page d'erreur maison, en `noindex, follow`.
+- **`confidentialite/index.html`** (29/11/2026) : la politique de confidentialité, exigée par l'App
+  Store pour l'application iPhone — ce qui reste sur l'appareil, mesure d'audience sans cookie,
+  bulletin (Brevo), notifications de l'application (Firebase), hébergement, droits RGPD. Écrite à
+  la main comme `methode/` ; liée depuis le pied de page de l'accueil et de la page méthode, et
+  dans `sitemap.xml`. À tenir à jour si un outil collecte une nouvelle donnée.
 - **Le fichier `<clé>.txt`** (32 caractères hexadécimaux) : la clé IndexNow. **Ce n'est pas un secret**,
   et sa place n'est pas dans les secrets GitHub : le protocole exige qu'elle soit servie publiquement
   par le site, c'est ainsi que le moteur vérifie qui annonce les adresses. Un seul fichier de ce nom à
@@ -569,6 +574,16 @@ site n'a pas d'adresse partageable (`?q=…`).
 
 Ces quatre pièces sont les mêmes que sur Pause AR (adoptées le 12/09/2026 sur les deux dépôts) :
 toute évolution de l'une doit être portée sur l'autre.
+
+## Application iPhone (bêta, depuis le 26/11/2026)
+
+L'application vit **sur la branche `appli-beta`** (dossier `appli/`, fabrication TestFlight par
+`.github/workflows/appli-ios.yml`) : une coquille qui affiche pausecardio.fr, avec ses propres
+réglages glissés dans la page (`appli/www/appli.js`). **Elle ne modifie pas le site.** Sur `main`,
+seuls existent `.github/workflows/appli-notification-hebdo.yml` — la notification « nouvelles
+sorties », déclenchée par l'arrivée de `bulletin/semaine.json` et envoyée à l'heure du courriel —
+et la page `confidentialite/`. La routine n'a rien à faire pour l'application : ne pas toucher à
+ce workflow ni à la branche `appli-beta`.
 
 ## Fréquentation du site
 

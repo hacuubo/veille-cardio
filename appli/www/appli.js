@@ -8,7 +8,7 @@
  *
  * Ce qu'il ajoute, tout sous la classe « pc-appli » posée sur <html> :
  *  - les marges de l'encoche et de la barre d'accueil (hauteur fournie par iOS) ;
- *  - une barre d'onglets en bas : Accueil, Favoris, Lus, Cette semaine, Réglages ;
+ *  - une barre d'onglets en bas : Accueil, Favoris, Cette semaine, Lus, Réglages ;
  *  - une feuille « Cette semaine » : la liste du dernier courriel (reprise du bandeau du site) ;
  *  - un haut de page allégé : sans le bandeau « Cette semaine », sans l'encart d'inscription
  *    replié du haut (la version dépliée reste en bas de page), sans les puces d'années ;
@@ -103,6 +103,9 @@
     '.pc-suivre { flex: none; width: 36px; height: 36px; margin: -6px -4px -6px 2px; border: 0; background: none;',
     '  color: var(--text-muted, #8a897f); padding: 0; display: flex; align-items: center; justify-content: center; }',
     '.pc-suivre svg { width: 19px; height: 19px; }',
+    /* la punaise prend la marge automatique du compteur, qui la suit à droite */
+    'html.pc-appli .spec-h .pc-suivre { margin-left: auto; margin-right: 6px; }',
+    'html.pc-appli .spec-h .pc-suivre + .count { margin-left: 0 !important; }',
     '.pc-suivre[aria-pressed="true"] svg { fill: currentColor; }',
     '.pc-suivre[aria-pressed="true"] { color: var(--brand, #d03b3b); }',
 
@@ -302,8 +305,9 @@
         basculerSuivie(sec.dataset.spec, oui);
         annoncer(oui ? nomSpec(sec) + ' : épinglée en tête de liste' : nomSpec(sec) + ' : retirée des favorites');
       });
-      var chev = tete.querySelector('.spec-chev');
-      tete.insertBefore(b, chev || null);
+      // à gauche du nombre de sorties : loin du chevron, pour ne pas ouvrir le tiroir par mégarde
+      var compte = tete.querySelector('.count');
+      tete.insertBefore(b, compte || tete.querySelector('.spec-chev') || null);
     });
     peindreSuivies();
     var secs = sections();
@@ -668,9 +672,9 @@
     document.querySelectorAll('.pc-onglets button').forEach(function (b) {
       b.setAttribute('aria-current', b.dataset.onglet === courant ? 'true' : 'false');
     });
-    var nf = document.getElementById('nfav'), nl = document.getElementById('nlus');
+    var nf = document.getElementById('nfav');
     pastille('favoris', nf ? parseInt(nf.textContent, 10) || 0 : 0);
-    pastille('lus', nl ? parseInt(nl.textContent, 10) || 0 : 0);
+    // pas de pastille sur « Lus » : le nombre d'articles lus n'appelle aucune action
     // la pastille de « Cette semaine » s'éteint dès que la liste du jour a été consultée
     var sig = signatureSemaine();
     pastille('semaine', sig && sig !== lire('pc-appli-semaine') ? itemsSemaine().length : 0);
@@ -707,7 +711,7 @@
     var nav = document.createElement('nav');
     nav.className = 'pc-onglets';
     nav.setAttribute('aria-label', 'Navigation');
-    nav.innerHTML = ['accueil', 'favoris', 'lus', 'semaine', 'reglages'].map(function (o) {
+    nav.innerHTML = ['accueil', 'favoris', 'semaine', 'lus', 'reglages'].map(function (o) {
       return '<button type="button" data-onglet="' + o + '"><span class="pc-icone"><svg viewBox="0 0 24 24" fill="none" '
         + 'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
         + ICONES[o] + '</svg></span>' + LIBELLES[o] + '</button>';

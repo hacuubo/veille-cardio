@@ -16,7 +16,7 @@ saisi : chaque bloc est à relire, puis je le reporte dans la fiche.
 | Copyright | 2026 Robin Bouchau | |
 | URL du site (marketing) | https://pausecardio.fr/ | |
 | URL d'assistance | https://pausecardio.fr/methode/ (section « Signaler une erreur », contact@pausecardio.fr) | |
-| URL de confidentialité | https://pausecardio.fr/confidentialite/ (page à publier) | |
+| URL de confidentialité | https://pausecardio.fr/confidentialite/ (en ligne depuis le 29/11/2026) | |
 
 ## Texte promotionnel (170 caractères, modifiable sans nouvelle version)
 

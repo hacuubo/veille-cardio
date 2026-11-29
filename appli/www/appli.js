@@ -1047,6 +1047,8 @@
     if (liens.length) { orig.href = liens[0].href; orig.hidden = false; } else orig.hidden = true;
     peindreActionsVolet();
     volet.hidden = false;
+    // un élément masqué garde sa position de défilement : on remonte une fois le volet visible
+    try { defile.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { defile.scrollTop = 0; }
     racine.classList.add('pc-volet-ouvert');
     requestAnimationFrame(function () { volet.classList.add('ouvert'); });
     compter('fiche/' + carte.id, titre ? titre.textContent : carte.id);

@@ -57,6 +57,14 @@
     '.pc-sem-item .pc-sem-t { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; line-height: 1.35; }',
     '.pc-sem-item .pc-sem-fr { display: block; font-size: 13px; font-weight: 400; color: var(--text-secondary, #5f5e58); margin-top: 3px; }',
     '.pc-sem-item .pc-chev { color: var(--text-muted, #8a897f); margin-top: 2px; }',
+    /* bouton « J'ai compris » de l'avertissement */
+    '.pc-compris { display: block; width: 100%; border: 0; border-radius: 12px; padding: 14px; font: inherit;',
+    '  font-size: 16px; font-weight: 600; background: var(--brand, #d03b3b); color: #fff; }',
+    /* retour depuis les pages secondaires du site */
+    '.pc-retour { position: fixed; left: 12px; top: calc(var(--pc-haut) + 8px); z-index: 160; border: 0;',
+    '  border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600;',
+    '  background: var(--text-primary, #141412); color: var(--page, #fff); box-shadow: 0 2px 8px rgba(0,0,0,.18); }',
+    'html.pc-appli body.pc-page-annexe { padding-bottom: calc(24px + var(--pc-bas)); padding-top: calc(var(--pc-haut) + 52px); }',
     /* lecture sans réseau : bandeau en tête de la copie gardée sur le téléphone */
     '.pc-hors-ligne { display: flex; align-items: center; gap: 10px; margin: 4px 0 22px; padding: 10px 14px;',
     '  border-radius: 12px; background: var(--wash, #efeee8); color: var(--text-secondary, #5f5e58);',
@@ -318,6 +326,53 @@
     }).catch(function () {});
   }
 
+  // ---------- avertissement (Réglages › Avertissement, et première ouverture) ----------
+  var AVERTISSEMENT = 'Pause Cardio s’adresse aux professionnels de santé. Ses fiches, rédigées à l’aide de l’IA '
+    + 'puis relues, résument des publications scientifiques. Elles ne remplacent ni la lecture de l’article '
+    + 'original ni le jugement clinique, et ne constituent pas un avis médical.';
+
+  function avertirUneFois() {
+    if (lire('pc-appli-avertissement') === 'vu' || document.querySelector('.pc-accueil')) return;
+    var voile = document.createElement('div');
+    voile.className = 'pc-reglages pc-accueil';
+    voile.innerHTML = '<div class="pc-feuille" role="dialog" aria-modal="true" aria-label="Avant de commencer">'
+      + '<div class="pc-feuille-h"><h2>Avant de commencer</h2></div>'
+      + '<div class="pc-bloc"><div class="pc-carte"><div class="pc-ligne"><span class="pc-txt">' + AVERTISSEMENT + '</span></div></div>'
+      + '<p class="pc-note">Ce rappel reste disponible dans Réglages › Avertissement.</p></div>'
+      + '<div class="pc-bloc"><button type="button" class="pc-compris">J’ai compris</button></div></div>';
+    voile.querySelector('.pc-compris').addEventListener('click', function () {
+      garder('pc-appli-avertissement', 'vu');
+      voile.classList.remove('ouvert');
+      setTimeout(function () { voile.remove(); }, 220);
+    });
+    document.body.appendChild(voile);
+    requestAnimationFrame(function () { voile.classList.add('ouvert'); });
+  }
+  // attendre la fin de l'écran d'ouverture du site (5 s au plus) avant d'afficher l'avertissement
+  function apresOuverture(faire) {
+    var debut = Date.now();
+    (function guetter() {
+      var s = document.getElementById('splash');
+      var visible = s && getComputedStyle(s).display !== 'none' && parseFloat(getComputedStyle(s).opacity) > 0.05;
+      if (visible && Date.now() - debut < 6000) { setTimeout(guetter, 250); return; }
+      faire();
+    })();
+  }
+
+  // ---------- pages secondaires du site (méthode, confidentialité, fiche…) ----------
+  // Elles n'ont ni surspécialités ni barre d'onglets : sans ce bouton, on y resterait bloqué.
+  function poserRetour() {
+    if (document.querySelector('.pc-retour')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pc-retour';
+    b.textContent = '‹ Pause Cardio';
+    b.addEventListener('click', function () {
+      if (history.length > 1) history.back(); else location.href = 'https://pausecardio.fr/';
+    });
+    document.body.appendChild(b);
+  }
+
   // ---------- feuille Réglages ----------
   var feuille = null;
   function batirReglages() {
@@ -340,9 +395,13 @@
       + '<p class="pc-note">Par défaut, seule l’année en cours est affichée. Cochez l’an dernier pour retrouver ses sorties.</p></div>'
       + '<div class="pc-bloc"><h3>Surspécialités favorites</h3><div class="pc-carte">' + lignesSpecs + '</div>'
       + '<p class="pc-note">Les surspécialités favorites s’affichent en tête de liste. On peut aussi les épingler en touchant la punaise à droite de leur titre.</p></div>'
+      + '<div class="pc-bloc"><h3>Avertissement</h3><div class="pc-carte"><div class="pc-ligne"><span class="pc-txt">'
+      + AVERTISSEMENT + '</span></div></div></div>'
       + '<div class="pc-bloc"><h3>À propos</h3><div class="pc-carte">'
       + '<div class="pc-ligne"><a href="https://pausecardio.fr/methode/">Comment Pause Cardio est fabriqué</a><span aria-hidden="true">›</span></div>'
-      + '<div class="pc-ligne"><span class="pc-txt">Version bêta<small>Fiches rédigées à l’aide de l’IA — résumés à valider par le lecteur avant toute application clinique.</small></span></div>'
+      + '<div class="pc-ligne"><a href="https://pausecardio.fr/confidentialite/">Politique de confidentialité</a><span aria-hidden="true">›</span></div>'
+      + '<div class="pc-ligne"><a href="mailto:contact@pausecardio.fr?subject=Pause%20Cardio%20(application)">Signaler une erreur ou nous écrire</a><span aria-hidden="true">›</span></div>'
+      + '<div class="pc-ligne"><span class="pc-txt">Version ' + echapper(window.__pcVersion || '') + '</span></div>'
       + '</div></div>'
       + '</div>';
     document.body.appendChild(voile);
@@ -628,10 +687,19 @@
   // ---------- mise en place, une fois la page du site construite ----------
   var fait = false;
   function demarrer() {
-    if (fait || !document.body || !document.querySelector('section.spec')) return;
+    if (fait || !document.body) return;
     fait = true;
     poserStyle();
     completerViewport();
+    if (!document.querySelector('section.spec')) {
+      // page « pas de connexion » de l'appli : elle a son propre bouton
+      if (location.protocol !== 'https:') return;
+      // page secondaire du site : juste un bouton de retour
+      document.body.classList.add('pc-page-annexe');
+      poserRetour();
+      return;
+    }
+    apresOuverture(avertirUneFois);
     poserBandeauHorsLigne();
     poserEtoiles();
     reprendreAnnees();

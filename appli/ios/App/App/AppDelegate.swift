@@ -86,6 +86,11 @@ class PauseCardioViewController: CAPBridgeViewController {
         let pushConfigure = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil
         controleur.addUserScript(WKUserScript(source: "window.__pcPushConfig = \(pushConfigure ? "true" : "false");",
                                               injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // numéro de version affiché dans Réglages › À propos
+        let infos = Bundle.main.infoDictionary
+        let version = (infos?["CFBundleShortVersionString"] as? String ?? "") + " (" + (infos?["CFBundleVersion"] as? String ?? "") + ")"
+        controleur.addUserScript(WKUserScript(source: "window.__pcVersion = \"\(version)\";",
+                                              injectionTime: .atDocumentStart, forMainFrameOnly: true))
 
         // même fond que le site (clair ou sombre selon le réglage du téléphone), pour éviter un éclair blanc
         let fond = UIColor { traits in

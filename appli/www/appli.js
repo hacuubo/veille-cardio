@@ -232,7 +232,7 @@
     '.pc-v-partie a { color: var(--brand, #b42f2f); }',
     '.pc-v-sig { margin: 18px 0 8px; font-size: 12.5px; line-height: 1.45; color: var(--text-muted, #898781); }',
     '.pc-v-actions { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 4px;',
-    '  padding: 10px 16px calc(10px + var(--pc-bas)); background: color-mix(in srgb, var(--page, #f9f9f7) 96%, transparent);',
+    '  padding: 10px 16px calc(10px + var(--pc-bas)); background: var(--page, #f9f9f7);',
     '  border-top: 1px solid var(--grid, #e1e0d9); transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); }',
     '.pc-volet.ouvert .pc-v-actions { transform: none; }',
     '.pc-v-actions button { width: 48px; height: 48px; border: 0; background: none; color: var(--text-primary, #0b0b0b); }',
@@ -1017,21 +1017,28 @@
 
     var defile = volet.querySelector('.pc-volet-defile');
     defile.innerHTML = html;
-    defile.scrollTop = 0;
+    try { defile.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { defile.scrollTop = 0; }
+    var choixManuel = 0;
     volet.querySelector('.pc-volet-feuille').classList.toggle('pc-reco', reco);
     defile.querySelector('.pc-v-fermer').addEventListener('click', fermerVolet);
     defile.querySelectorAll('.pc-v-sommaire button').forEach(function (b) {
       b.addEventListener('click', function () {
         var cible = defile.querySelector('#' + b.dataset.cible);
         var nav = defile.querySelector('.pc-v-sommaire');
+        choixManuel = Date.now();
+        nav.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-current', x === b ? 'true' : 'false'); });
         if (cible) defile.scrollTo({ top: cible.offsetTop - nav.offsetHeight - 8, behavior: 'smooth' });
       });
     });
     // le raccourci de la partie en cours de lecture reste allumé
     defile.onscroll = function () {
       var nav = defile.querySelector('.pc-v-sommaire'); if (!nav) return;
+      if (Date.now() - choixManuel < 900) return;   // le lecteur vient de toucher un raccourci
       var haut = defile.scrollTop + nav.offsetHeight + 20, courant = null;
-      defile.querySelectorAll('.pc-v-partie[id]').forEach(function (s) { if (s.offsetTop <= haut) courant = s.id; });
+      var parties = defile.querySelectorAll('.pc-v-partie[id]');
+      parties.forEach(function (s) { if (s.offsetTop <= haut) courant = s.id; });
+      // tout en bas de la fiche : la dernière partie est celle qu'on lit
+      if (defile.scrollTop + defile.clientHeight >= defile.scrollHeight - 4 && parties.length) courant = parties[parties.length - 1].id;
       nav.querySelectorAll('button').forEach(function (b, i) {
         b.setAttribute('aria-current', (courant ? b.dataset.cible === courant : i === 0) ? 'true' : 'false');
       });

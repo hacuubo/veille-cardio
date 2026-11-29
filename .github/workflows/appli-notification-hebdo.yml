@@ -1,42 +1,56 @@
 # Application iPhone Pause Cardio — notification du samedi (et du récapitulatif de congrès)
 #
-# Chaque matin, deux passages (05:05 et 06:05 UTC) : l'un tombe à 7 h à Paris, l'hiver comme
-# l'été ; le script ignore l'autre. À 7 h, si un courriel est parti aujourd'hui (liste
-# https://pausecardio.fr/bulletin/semaine.json datée du jour) et que ce n'est pas une semaine
-# calme, il envoie la notification « N nouvelles sorties cette semaine » aux téléphones qui
-# l'ont activée dans l'appli (sujet Firebase « hebdo »). Sinon il ne fait rien.
+# Déclenchée par l'arrivée d'un nouveau bulletin/semaine.json sur main, c'est-à-dire par le
+# commit du courriel que fait la routine (vers 5 h le samedi). Si ce courriel est daté du jour
+# et que ce n'est pas une semaine calme, la tâche attend l'heure du courriel — 7 h à Paris,
+# 7 h 50 pour un récapitulatif de congrès — puis envoie la notification « N nouvelles sorties
+# cette semaine » aux téléphones qui l'ont activée dans l'appli (sujet Firebase « hebdo »).
+# Sinon elle ne fait rien.
 #
-# Ce fichier est le SEUL élément de l'appli sur main (GitHub n'exécute les tâches programmées
-# que depuis la branche principale). Il ne touche ni au site, ni à la routine, ni au courriel :
-# il lit la page publique semaine.json et va chercher le script d'envoi sur la branche
-# appli-beta (appli/outils/notifier.mjs). Ajouté le 27/11/2026 avec l'accord de Robin.
+# Pourquoi pas une tâche programmée à heure fixe : la première version (27/11/2026) en était
+# une, et GitHub l'a lancée avec huit heures de retard le samedi 28/11.
+#
+# Ce fichier est le SEUL élément de l'appli sur main. Il ne touche ni au site, ni à la routine,
+# ni au courriel : il lit bulletin/semaine.json et va chercher le script d'envoi sur la branche
+# appli-beta (appli/outils/notifier.mjs). Ajouté avec l'accord de Robin (27 et 29/11/2026).
 #
 # Secret : FIREBASE_SERVICE_ACCOUNT (JSON du compte de service Firebase). Sans lui : ignoré.
 name: Appli iPhone (notification du samedi)
 
 on:
-  schedule:
-    - cron: '5 5 * * *'
-    - cron: '5 6 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'bulletin/semaine.json'
   workflow_dispatch:
     inputs:
       essai:
-        description: "Essai à blanc (true = afficher le message sans rien envoyer)"
+        description: "Essai à blanc (true = afficher la décision et le message sans rien envoyer)"
         required: false
         default: 'true'
 
 permissions:
   contents: read
 
+# un nouveau courriel le même jour remplace la notification encore en attente
+concurrency:
+  group: appli-notification
+  cancel-in-progress: true
+
 jobs:
   envoyer:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 330
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: bulletin/semaine.json
+          sparse-checkout-cone-mode: false
       - uses: actions/checkout@v4
         with:
           ref: appli-beta
           sparse-checkout: appli/outils
+          path: beta
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -45,7 +59,7 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.essai }}" != "false" ]; then
-            node appli/outils/notifier.mjs --essai
+            node beta/appli/outils/notifier.mjs --auto --essai --fichier=bulletin/semaine.json
           else
-            node appli/outils/notifier.mjs --auto
+            node beta/appli/outils/notifier.mjs --auto --fichier=bulletin/semaine.json
           fi

@@ -63,7 +63,7 @@
     '.pc-fil { display: none; }',
     'html.pc-appli body.pc-accueil-fil .pc-fil { display: block; }',
     '.pc-pastilles { display: flex; gap: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;',
-    '  margin: 4px -20px 16px; padding: 4px 20px; }',
+    '  margin: 14px -20px 16px; padding: 4px 20px; }',
     '.pc-pastilles::-webkit-scrollbar { display: none; }',
     '.pc-pastille-spec { flex: none; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 6px;',
     '  border: 0; background: none; padding: 0; font: inherit; color: var(--text-primary, #0b0b0b); }',

@@ -26,6 +26,7 @@ on:
       - '!appli/notifications/**'
       - '!appli/outils/**'
       - '!appli/**/*.md'
+      - '!appli/certificats/**'
       - '.github/workflows/appli-ios.yml'
 
 permissions:
@@ -120,6 +121,14 @@ jobs:
       # notifications. L'export la re-signe ensuite pour la distribution (TestFlight).
       # Sans signature (CODE_SIGNING_ALLOWED=NO), ce droit était perdu ; la signature locale
       # « - » est refusée par le SDK iOS 26.
+      # Chaque Mac GitHub est neuf : la signature de développement y crée un certificat chez
+      # Apple, qui en limite le nombre (limite atteinte le 29/11/2026). On note ceux qui existent
+      # avant, et on révoque à la fin ceux que cette fabrication a créés.
+      - name: Noter les certificats existants
+        if: steps.cles.outputs.pret == 'true'
+        run: node outils/certificats.mjs --noter="$RUNNER_TEMP/certificats-avant.json"
+        working-directory: appli
+
       - name: Fabriquer l'application
         if: steps.cles.outputs.pret == 'true'
         run: |
@@ -169,6 +178,11 @@ jobs:
             -authenticationKeyID "$APPSTORE_KEY_ID" \
             -authenticationKeyIssuerID "$APPSTORE_ISSUER_ID"
           echo "::notice::Build ${{ github.run_number }} envoyé : elle apparaît dans TestFlight après le traitement d'Apple (10 à 30 minutes)."
+
+      - name: Révoquer le certificat de développement de cette fabrication
+        if: always() && steps.cles.outputs.pret == 'true'
+        run: node outils/certificats.mjs --nettoyer-depuis="$RUNNER_TEMP/certificats-avant.json"
+        working-directory: appli
 
       - name: Effacer la clé
         if: always()

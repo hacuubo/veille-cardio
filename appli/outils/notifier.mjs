@@ -53,7 +53,7 @@ async function lireSemaine() {
 function composer(s) {
   const nb = Number(s.nb) || (Array.isArray(s.ancres) ? s.ancres.length : 0);
   const campagne = 'notif-' + (s.date || new Date().toISOString().slice(0, 10));
-  const lien = SITE + '?utm_source=notification&utm_campaign=' + campagne;
+  const lien = SITE + '?utm_source=notification&utm_campaign=' + campagne + '#cette-semaine';
   let titre, corps;
   if (s.congres) {
     titre = 'Récapitulatif ' + s.congres;

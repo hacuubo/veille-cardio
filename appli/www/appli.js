@@ -8,14 +8,19 @@
  *
  * Ce qu'il ajoute, tout sous la classe « pc-appli » posée sur <html> :
  *  - les marges de l'encoche et de la barre d'accueil (hauteur fournie par iOS) ;
- *  - une barre d'onglets en bas : Accueil, Favoris, Lus, Rechercher, Réglages ;
+ *  - une barre d'onglets en bas : Accueil, Favoris, Lus, Cette semaine, Réglages ;
+ *  - une feuille « Cette semaine » : la liste du dernier courriel (reprise du bandeau du site) ;
+ *  - un haut de page allégé : sans le bandeau « Cette semaine », sans l'encart d'inscription
+ *    replié du haut (la version dépliée reste en bas de page), sans les puces d'années ;
  *  - les surspécialités favorites (punaise dans la tête de chaque surspécialité), épinglées en tête ;
- *  - une feuille « Réglages » : notifications du samedi, surspécialités favorites, à propos ;
+ *  - une feuille « Réglages » : notifications, années affichées, surspécialités favorites, à propos ;
  *  - les notifications (module Firebase), actives seulement quand la version les embarque.
  *
  * Mémoire propre à l'appli (sur le téléphone, jamais envoyée) :
  *  pc-appli-suivies  liste des surspécialités favorites (codes data-spec)
  *  pc-appli-notif    « oui » si le lecteur a demandé les notifications
+ *  pc-appli-annees   années affichées (par défaut : l'année en cours seule, comme le site)
+ *  pc-appli-semaine  dernière liste « Cette semaine » consultée (pour la pastille de l'onglet)
  */
 (function () {
   if (window.__pcAppli) return;
@@ -41,6 +46,18 @@
     'html.pc-appli #toast { bottom: calc(' + (ONGLETS + 16) + 'px + var(--pc-bas)) !important; }',
     /* ce qui fait doublon avec l'appli */
     'html.pc-appli section.instal, html.pc-appli .pc-masque { display: none !important; }',
+    /* haut de page allégé : la semaine passe dans son onglet, les années dans Réglages,
+       l'inscription ne reste qu'en bas de page (version dépliée) */
+    'html.pc-appli .recent, html.pc-appli #filters, html.pc-appli .abo:not(.plein) { display: none !important; }',
+    /* feuille « Cette semaine » */
+    '.pc-sem-item { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; border: 0;',
+    '  background: none; font: inherit; color: inherit; padding: 12px 14px; box-sizing: border-box; }',
+    '.pc-sem-item + .pc-sem-item { border-top: 1px solid var(--border, rgba(0,0,0,.08)); }',
+    '.pc-sem-item .pc-point { margin-top: 6px; }',
+    '.pc-sem-item .pc-sem-t { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; line-height: 1.35; }',
+    '.pc-sem-item .pc-sem-fr { display: block; font-size: 13px; font-weight: 400; color: var(--text-secondary, #5f5e58); margin-top: 3px; }',
+    '.pc-sem-item .pc-chev { color: var(--text-muted, #8a897f); margin-top: 2px; }',
+    '.pc-feuille-h .pc-sous { display: block; font-size: 13px; font-weight: 400; color: var(--text-secondary, #5f5e58); margin-top: 2px; }',
 
     /* barre d'onglets */
     '.pc-onglets { position: fixed; left: 0; right: 0; bottom: 0; z-index: 170; display: flex;',
@@ -311,6 +328,8 @@
       + '<label class="pc-ligne"><span class="pc-txt">Nouvelles sorties<small>Une notification le samedi matin, quand paraissent les sorties de la semaine.</small></span>'
       + '<span class="pc-inter"><input type="checkbox" role="switch" class="pc-notif"><span></span></span></label>'
       + '</div><p class="pc-etat pc-notif-etat"></p></div>'
+      + '<div class="pc-bloc"><h3>Années affichées</h3><div class="pc-carte">' + lignesAnnees() + '</div>'
+      + '<p class="pc-note">Par défaut, seule l’année en cours est affichée. Cochez l’an dernier pour retrouver ses sorties.</p></div>'
       + '<div class="pc-bloc"><h3>Surspécialités favorites</h3><div class="pc-carte">' + lignesSpecs + '</div>'
       + '<p class="pc-note">Les surspécialités favorites s’affichent en tête de liste. On peut aussi les épingler en touchant la punaise à droite de leur titre.</p></div>'
       + '<div class="pc-bloc"><h3>À propos</h3><div class="pc-carte">'
@@ -324,6 +343,15 @@
     voile.querySelector('.pc-fermer').addEventListener('click', fermerReglages);
     voile.querySelectorAll('input[data-spec]').forEach(function (i) {
       i.addEventListener('change', function () { basculerSuivie(i.dataset.spec, i.checked); });
+    });
+    voile.querySelectorAll('input[data-annee]').forEach(function (i) {
+      i.addEventListener('change', function () {
+        var voulues = Array.prototype.slice.call(voile.querySelectorAll('input[data-annee]'))
+          .filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.annee; });
+        if (!voulues.length) { i.checked = true; annoncer('Gardez au moins une année affichée'); return; }
+        garderListe('pc-appli-annees', voulues);
+        appliquerAnnees(voulues);
+      });
     });
 
     var inter = voile.querySelector('.pc-notif'), etat = voile.querySelector('.pc-notif-etat');
@@ -355,8 +383,13 @@
     return voile;
   }
   function ouvrirReglages() {
+    fermerSemaine();
     if (!feuille) feuille = batirReglages();
     peindreSuivies();
+    feuille.querySelectorAll('input[data-annee]').forEach(function (i) {
+      var p = document.querySelector('.chip.yr[data-v="' + i.dataset.annee + '"]');
+      i.checked = !!(p && p.getAttribute('aria-pressed') === 'true');
+    });
     feuille.pcPeindre();
     feuille.hidden = false;
     requestAnimationFrame(function () { feuille.classList.add('ouvert'); });
@@ -369,15 +402,116 @@
   }
   function reglagesOuverts() { return feuille && !feuille.hidden; }
 
+  // ---------- années affichées (les puces du site sont masquées dans l'appli) ----------
+  function pucesAnnees() { return Array.prototype.slice.call(document.querySelectorAll('.chip.yr[data-v]')); }
+  function lignesAnnees() {
+    return pucesAnnees().map(function (p) {
+      return '<label class="pc-ligne"><span class="pc-txt">' + p.dataset.v + '</span>'
+        + '<span class="pc-inter"><input type="checkbox" role="switch" data-annee="' + p.dataset.v + '"><span></span></span></label>';
+    }).join('');
+  }
+  // on passe par les puces du site : c'est lui qui filtre et recompte
+  function appliquerAnnees(voulues) {
+    pucesAnnees().forEach(function (p) {
+      var veut = voulues.indexOf(p.dataset.v) !== -1;
+      var est = p.getAttribute('aria-pressed') === 'true';
+      if (veut !== est) p.click();
+    });
+  }
+  function reprendreAnnees() {
+    var connues = pucesAnnees().map(function (p) { return p.dataset.v; });
+    var gardees = lireListe('pc-appli-annees').filter(function (v) { return connues.indexOf(v) !== -1; });
+    if (gardees.length) appliquerAnnees(gardees);   // sinon : réglage du site, l'année en cours seule
+  }
+
+  // ---------- feuille « Cette semaine » (reprend le bandeau du site, masqué dans l'appli) ----------
+  var feuilleSem = null;
+  function itemsSemaine() { return Array.prototype.slice.call(document.querySelectorAll('.recent .r-item')); }
+  function signatureSemaine() { var h = document.querySelector('.recent-h'); return h ? h.textContent.trim() : ''; }
+  function titreItem(item) {
+    var t = item.querySelector('.r-txt');
+    return t && t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild.nodeValue.trim() : '';
+  }
+  function carteDe(item) {
+    var titre = titreItem(item);
+    var cartes = document.querySelectorAll('article.card');
+    for (var i = 0; i < cartes.length; i++) {
+      var t = cartes[i].querySelector('.art-title');
+      if (t && t.textContent.trim() === titre) return cartes[i];
+    }
+    return null;
+  }
+  function echapper(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function remplirSemaine() {
+    var h = document.querySelector('.recent-h');
+    var titre = h && h.querySelector('b') ? h.querySelector('b').textContent : 'Cette semaine';
+    var sous = h && h.querySelector('.d') ? h.querySelector('.d').textContent : '';
+    var items = itemsSemaine();
+    var lignes = items.map(function (it, i) {
+      var point = it.querySelector('.r-dot');
+      var fr = it.querySelector('.r-fr');
+      return '<button type="button" class="pc-sem-item" data-i="' + i + '">'
+        + '<span class="pc-point" style="background:' + (point ? point.style.background : '') + '"></span>'
+        + '<span class="pc-sem-t">' + echapper(titreItem(it))
+        + (fr ? '<span class="pc-sem-fr">' + echapper(fr.textContent) + '</span>' : '') + '</span>'
+        + '<span class="pc-chev" aria-hidden="true">›</span></button>';
+    }).join('');
+    feuilleSem.querySelector('.pc-feuille').innerHTML =
+      '<div class="pc-feuille-h"><h2>' + echapper(titre) + (sous ? '<span class="pc-sous">' + echapper(sous) + '</span>' : '')
+      + '</h2><button type="button" class="pc-fermer">Terminé</button></div>'
+      + '<div class="pc-bloc">' + (items.length
+        ? '<div class="pc-carte">' + lignes + '</div><p class="pc-note">Les sorties du dernier courriel. Touchez un article pour ouvrir sa fiche.</p>'
+        : '<p class="pc-note">Aucune sortie d’ampleur cette semaine.</p>') + '</div>';
+    feuilleSem.querySelector('.pc-fermer').addEventListener('click', fermerSemaine);
+    feuilleSem.querySelectorAll('.pc-sem-item').forEach(function (b) {
+      b.addEventListener('click', function () { ouvrirArticle(items[Number(b.dataset.i)]); });
+    });
+  }
+  function ouvrirArticle(item) {
+    if (!item) return;
+    fermerSemaine();
+    effacerRecherche();
+    // un article déjà mis en favori ou coché lu vit dans sa propre liste
+    var carte = carteDe(item);
+    if (carte && carte.classList.contains('fav')) { if (!puceActive('fav')) puce('fav').click(); }
+    else if (carte && carte.classList.contains('lu')) { if (!puceActive('lus')) puce('lus').click(); }
+    else vueTout();
+    item.click();   // le site ouvre le tiroir, déplie la fiche et la fait venir à l'écran
+    peindreOnglets();
+  }
+  function ouvrirSemaine() {
+    fermerReglages();
+    if (!feuilleSem) {
+      feuilleSem = document.createElement('div');
+      feuilleSem.className = 'pc-reglages';
+      feuilleSem.hidden = true;
+      feuilleSem.innerHTML = '<div class="pc-feuille" role="dialog" aria-modal="true" aria-label="Cette semaine"></div>';
+      feuilleSem.addEventListener('click', function (e) { if (e.target === feuilleSem) fermerSemaine(); });
+      document.body.appendChild(feuilleSem);
+    }
+    remplirSemaine();
+    garder('pc-appli-semaine', signatureSemaine());
+    feuilleSem.hidden = false;
+    requestAnimationFrame(function () { feuilleSem.classList.add('ouvert'); });
+    peindreOnglets();
+  }
+  function fermerSemaine() {
+    if (!feuilleSem || feuilleSem.hidden) return;
+    feuilleSem.classList.remove('ouvert');
+    setTimeout(function () { feuilleSem.hidden = true; peindreOnglets(); }, 220);
+  }
+  function semaineOuverte() { return feuilleSem && !feuilleSem.hidden; }
+
   // ---------- barre d'onglets ----------
   var ICONES = {
     accueil: '<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>',
     favoris: '<path d="M12 3.6l2.6 5.3 5.8.85-4.2 4.1 1 5.8L12 16.9l-5.2 2.75 1-5.8-4.2-4.1 5.8-.85z"/>',
     lus: '<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.6 2.6 5-5.2"/>',
-    recherche: '<circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.5 15.5 20.5 20.5"/>',
+    semaine: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8.5 3.5v3M15.5 3.5v3M8 13.2h3M8 16.6h7"/>',
     reglages: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'
   };
-  var LIBELLES = { accueil: 'Accueil', favoris: 'Favoris', lus: 'Lus', recherche: 'Rechercher', reglages: 'Réglages' };
+  var LIBELLES = { accueil: 'Accueil', favoris: 'Favoris', lus: 'Lus', semaine: 'Cette semaine', reglages: 'Réglages' };
 
   function puce(f) { return document.querySelector('.chip[data-f="' + f + '"]'); }
   function puceActive(f) { var p = puce(f); return !!(p && p.getAttribute('aria-pressed') === 'true'); }
@@ -393,8 +527,7 @@
 
   function ongletCourant() {
     if (reglagesOuverts()) return 'reglages';
-    var q = champ();
-    if (q && q.value.trim()) return 'recherche';
+    if (semaineOuverte()) return 'semaine';
     if (puceActive('fav')) return 'favoris';
     if (puceActive('lus')) return 'lus';
     return 'accueil';
@@ -407,6 +540,9 @@
     var nf = document.getElementById('nfav'), nl = document.getElementById('nlus');
     pastille('favoris', nf ? parseInt(nf.textContent, 10) || 0 : 0);
     pastille('lus', nl ? parseInt(nl.textContent, 10) || 0 : 0);
+    // la pastille de « Cette semaine » s'éteint dès que la liste du jour a été consultée
+    var sig = signatureSemaine();
+    pastille('semaine', sig && sig !== lire('pc-appli-semaine') ? itemsSemaine().length : 0);
   }
   function pastille(onglet, n) {
     var b = document.querySelector('.pc-onglets button[data-onglet="' + onglet + '"] .pc-icone');
@@ -419,7 +555,9 @@
 
   function choisir(onglet) {
     if (onglet === 'reglages') { if (reglagesOuverts()) fermerReglages(); else ouvrirReglages(); return; }
+    if (onglet === 'semaine') { if (semaineOuverte()) fermerSemaine(); else ouvrirSemaine(); return; }
     fermerReglages();
+    fermerSemaine();
     if (onglet === 'accueil') {
       effacerRecherche(); vueTout();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -428,10 +566,6 @@
       var f = onglet === 'favoris' ? 'fav' : 'lus';
       if (!puceActive(f)) puce(f).click();
       allerA(document.getElementById('resbar') || document.getElementById('filters'));
-    } else if (onglet === 'recherche') {
-      vueTout();
-      var q = champ();
-      if (q) { allerA(q.closest('.searchbar') || q); q.focus(); }
     }
     peindreOnglets();
   }
@@ -441,7 +575,7 @@
     var nav = document.createElement('nav');
     nav.className = 'pc-onglets';
     nav.setAttribute('aria-label', 'Navigation');
-    nav.innerHTML = ['accueil', 'favoris', 'lus', 'recherche', 'reglages'].map(function (o) {
+    nav.innerHTML = ['accueil', 'favoris', 'lus', 'semaine', 'reglages'].map(function (o) {
       return '<button type="button" data-onglet="' + o + '"><span class="pc-icone"><svg viewBox="0 0 24 24" fill="none" '
         + 'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
         + ICONES[o] + '</svg></span>' + LIBELLES[o] + '</button>';
@@ -460,8 +594,9 @@
     var veille = new MutationObserver(peindreOnglets);
     ['fav', 'lus'].forEach(function (k) { var p = puce(k); if (p) veille.observe(p, { attributes: true, attributeFilter: ['aria-pressed'] }); });
     ['nfav', 'nlus'].forEach(function (id) { var n = document.getElementById(id); if (n) veille.observe(n, { childList: true, characterData: true, subtree: true }); });
-    var q = champ();
-    if (q) q.addEventListener('input', peindreOnglets);
+    // la liste de la semaine arrive après coup (semaine.json) : on repeint la pastille
+    var recent = document.querySelector('.recent');
+    if (recent) veille.observe(recent, { childList: true, subtree: true, characterData: true });
     peindreOnglets();
   }
 
@@ -473,8 +608,15 @@
     poserStyle();
     completerViewport();
     poserEtoiles();
+    reprendreAnnees();
     poserOnglets();
     entretenirNotif();
+    // arrivée par une notification : on ouvre directement la liste de la semaine,
+    // une fois semaine.json lu par le site
+    if (location.hash === '#cette-semaine') {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      setTimeout(ouvrirSemaine, 1200);
+    }
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { setTimeout(demarrer, 0); });

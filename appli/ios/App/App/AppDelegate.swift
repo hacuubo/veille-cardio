@@ -61,13 +61,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 //     pausecardio.fr lui-même n'est pas modifié ;
 //  2. donner à la page la hauteur exacte de la zone de l'heure et de la batterie ;
 //  3. permettre de tirer la page vers le bas pour la recharger ;
-//  4. dire à la page si les notifications sont configurées dans cette version.
+//  4. dire à la page si les notifications sont configurées dans cette version ;
+//  5. la lecture sans réseau : une copie du site est gardée sur le téléphone à chaque
+//     ouverture réussie, et affichée à la place de la page « pas de connexion ».
 
 class PauseCardioViewController: CAPBridgeViewController {
 
     private var scriptAppli: String?
     private var hautConnu: Int = 0
     private var observationChargement: NSKeyValueObservation?
+    private var observationAdresse: NSKeyValueObservation?
+    private var copieAffichee = false
+    private let serveur = URL(string: "https://pausecardio.fr/")!
 
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
@@ -109,7 +114,94 @@ class PauseCardioViewController: CAPBridgeViewController {
             guard let self = self, !vue.isLoading else { return }
             self.appliquerHaut()
             if let source = self.scriptAppli { vue.evaluateJavaScript(source, completionHandler: nil) }
+            // page du vrai site chargée en ligne (et non la copie) : on rafraîchit la copie
+            guard vue.url?.host == self.serveur.host else { return }
+            vue.evaluateJavaScript("window.__pcHorsLigne ? 1 : 0") { resultat, _ in
+                let surLaCopie = (resultat as? Int ?? 0) == 1
+                self.copieAffichee = surLaCopie
+                if !surLaCopie { self.garderCopie() }
+            }
         }
+
+        // Pas de réseau : Capacitor bascule sur la page locale « pas de connexion » ;
+        // si une copie du site existe, on l'affiche à la place.
+        observationAdresse = webView.observe(\.url, options: [.new]) { [weak self] vue, _ in
+            guard let self = self, vue.url?.lastPathComponent == "hors-ligne.html" else { return }
+            DispatchQueue.main.async { self.afficherCopie() }
+        }
+    }
+
+    // MARK: Lecture sans réseau
+
+    private func dossierCopie() -> URL? {
+        guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
+        let dossier = base.appendingPathComponent("hors-ligne", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dossier, withIntermediateDirectories: true)
+        return dossier
+    }
+
+    // Télécharge la page brute du site et ses deux listes (semaine, congrès), au plus
+    // une fois toutes les 15 minutes. La page affichée ne convient pas : le script du site
+    // l'a déjà transformée, il faut le HTML d'origine pour qu'il se reconstruise hors ligne.
+    private func garderCopie() {
+        let reglages = UserDefaults.standard
+        if let derniere = reglages.object(forKey: "pcCopieDate") as? Date, Date().timeIntervalSince(derniere) < 15 * 60 { return }
+        guard let dossier = dossierCopie() else { return }
+        let fichiers = [("", "index.html"), ("bulletin/semaine.json", "semaine.json"), ("outils/congres.json", "congres.json")]
+        let groupe = DispatchGroup()
+        var pageOk = false
+        for (chemin, nom) in fichiers {
+            guard let url = chemin.isEmpty ? serveur : URL(string: chemin, relativeTo: serveur) else { continue }
+            var requete = URLRequest(url: url)
+            requete.cachePolicy = .reloadIgnoringLocalCacheData
+            groupe.enter()
+            URLSession.shared.dataTask(with: requete) { donnees, reponse, _ in
+                defer { groupe.leave() }
+                guard let donnees = donnees, (reponse as? HTTPURLResponse)?.statusCode == 200 else { return }
+                if nom == "index.html" {
+                    // garde-fou : on n'écrase pas une bonne copie par une page incomplète
+                    guard donnees.count > 100_000, String(data: donnees, encoding: .utf8)?.contains("class=\"spec\"") == true else { return }
+                    pageOk = true
+                }
+                try? donnees.write(to: dossier.appendingPathComponent(nom), options: .atomic)
+            }.resume()
+        }
+        groupe.notify(queue: .main) {
+            if pageOk { reglages.set(Date(), forKey: "pcCopieDate") }
+        }
+    }
+
+    // Affiche la copie comme si c'était le site (même adresse de base : favoris, articles
+    // lus et réglages de l'appli sont retrouvés). Les deux listes sont servies depuis la copie.
+    private func afficherCopie() {
+        guard let webView = bridge?.webView, let dossier = dossierCopie(),
+              var html = try? String(contentsOf: dossier.appendingPathComponent("index.html"), encoding: .utf8) else { return }
+        var copies: [String] = []
+        for (chemin, nom) in [("bulletin/semaine.json", "semaine.json"), ("outils/congres.json", "congres.json")] {
+            if let donnees = try? Data(contentsOf: dossier.appendingPathComponent(nom)),
+               (try? JSONSerialization.jsonObject(with: donnees)) != nil,
+               let texte = String(data: donnees, encoding: .utf8), !texte.contains("</") {
+                copies.append("\"\(chemin)\": \(texte)")
+            }
+        }
+        var quand = ""
+        if let date = UserDefaults.standard.object(forKey: "pcCopieDate") as? Date {
+            let format = DateFormatter()
+            format.locale = Locale(identifier: "fr_FR")
+            format.dateFormat = "d MMMM 'à' HH'h'mm"
+            quand = format.string(from: date)
+        }
+        let script = "<script>window.__pcHorsLigne=\"\(quand)\";(function(){var copies={\(copies.joined(separator: ","))};"
+            + "var f=window.fetch;window.fetch=function(u,o){var s=typeof u==='string'?u:(u&&u.url)||'';"
+            + "for(var k in copies){if(s.indexOf(k)!==-1)return Promise.resolve(new Response(JSON.stringify(copies[k]),"
+            + "{headers:{'Content-Type':'application/json'}}));}return f.apply(this,arguments);};})();</script>"
+        if let tete = html.range(of: "<head>", options: .caseInsensitive) {
+            html.insert(contentsOf: script, at: tete.upperBound)
+        } else {
+            html = script + html
+        }
+        copieAffichee = true
+        webView.loadHTMLString(html, baseURL: serveur)
     }
 
     override func viewSafeAreaInsetsDidChange() {
@@ -144,7 +236,8 @@ class PauseCardioViewController: CAPBridgeViewController {
     }
 
     @objc private func recharger(_ sender: UIRefreshControl) {
-        bridge?.webView?.reload()
+        // sur la copie hors ligne, « recharger » veut dire : retenter le vrai site
+        if copieAffichee { _ = bridge?.webView?.load(URLRequest(url: serveur)) } else { bridge?.webView?.reload() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { sender.endRefreshing() }
     }
 }

@@ -57,6 +57,14 @@
     '.pc-sem-item .pc-sem-t { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; line-height: 1.35; }',
     '.pc-sem-item .pc-sem-fr { display: block; font-size: 13px; font-weight: 400; color: var(--text-secondary, #5f5e58); margin-top: 3px; }',
     '.pc-sem-item .pc-chev { color: var(--text-muted, #8a897f); margin-top: 2px; }',
+    /* lecture sans réseau : bandeau en tête de la copie gardée sur le téléphone */
+    '.pc-hors-ligne { display: flex; align-items: center; gap: 10px; margin: 10px 14px 0; padding: 10px 14px;',
+    '  border-radius: 12px; background: var(--wash, #efeee8); color: var(--text-secondary, #5f5e58);',
+    '  font-size: 13px; line-height: 1.35; }',
+    '.pc-hors-ligne b { color: var(--text-primary, #141412); }',
+    '.pc-hors-ligne span { flex: 1; }',
+    '.pc-hors-ligne button { flex: none; border: 0; border-radius: 999px; padding: 7px 12px; font: inherit;',
+    '  font-size: 13px; font-weight: 600; background: var(--text-primary, #141412); color: var(--page, #fff); }',
     '.pc-feuille-h .pc-sous { display: block; font-size: 13px; font-weight: 400; color: var(--text-secondary, #5f5e58); margin-top: 2px; }',
 
     /* barre d'onglets */
@@ -600,6 +608,23 @@
     peindreOnglets();
   }
 
+  // ---------- lecture sans réseau ----------
+  // Quand le téléphone n'a pas de réseau, le code natif affiche la dernière copie du site
+  // gardée sur le téléphone, marquée par window.__pcHorsLigne (date de la copie).
+  function poserBandeauHorsLigne() {
+    if (window.__pcHorsLigne === undefined || document.querySelector('.pc-hors-ligne')) return;
+    var b = document.createElement('div');
+    b.className = 'pc-hors-ligne';
+    b.setAttribute('role', 'status');
+    b.innerHTML = '<span><b>Hors connexion.</b> Vous lisez les fiches enregistrées sur ce téléphone'
+      + (window.__pcHorsLigne ? ' le ' + echapper(window.__pcHorsLigne) : '') + '. Les liens vers les revues demandent le réseau.</span>'
+      + '<button type="button">Réessayer</button>';
+    b.querySelector('button').addEventListener('click', function () { location.href = 'https://pausecardio.fr/'; });
+    var tete = document.querySelector('header.site-head');
+    if (tete && tete.parentNode) tete.parentNode.insertBefore(b, tete);
+    else document.body.insertBefore(b, document.body.firstChild);
+  }
+
   // ---------- mise en place, une fois la page du site construite ----------
   var fait = false;
   function demarrer() {
@@ -607,6 +632,7 @@
     fait = true;
     poserStyle();
     completerViewport();
+    poserBandeauHorsLigne();
     poserEtoiles();
     reprendreAnnees();
     poserOnglets();

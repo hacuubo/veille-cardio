@@ -13,12 +13,15 @@
 //   node appli/outils/notifier.mjs --test     envoi réel, titre préfixé « [Test] »
 //   --sujet=hebdo                             sujet visé (par défaut « hebdo »)
 //   --forcer                                  envoie même une semaine calme
-//   --auto                                    mode de la tâche programmée (voir plus bas)
+//   --auto                                    mode de la tâche automatique (voir plus bas)
+//   --fichier=bulletin/semaine.json           lit la liste sur le disque plutôt que sur le site
 //
-// Mode --auto (tâche « Appli iPhone (notification du samedi) », lancée à 05:05 et 06:05 UTC) :
-// n'envoie que si (1) il est 7 h à Paris — l'un des deux passages tombe à 7 h l'hiver comme
-// l'été, l'autre est ignoré, ce qui évite tout doublon — et (2) le dernier courriel est parti
-// aujourd'hui (semaine.json daté du jour). Les semaines calmes n'envoient rien.
+// Mode --auto (tâche « Appli iPhone (notification du samedi) », lancée par l'arrivée d'un
+// nouveau bulletin/semaine.json sur main, c'est-à-dire juste après le commit du courriel) :
+// n'envoie que si le courriel est daté d'aujourd'hui et que ce n'est pas une semaine calme,
+// et attend pour cela l'heure du courriel — 7 h à Paris, 7 h 50 pour un récapitulatif de
+// congrès. (Une première version s'appuyait sur une tâche programmée à heure fixe : GitHub
+// l'a lancée avec huit heures de retard le samedi 28/11, d'où ce changement.)
 //
 // Secret : FIREBASE_SERVICE_ACCOUNT = contenu du fichier JSON du compte de service Firebase.
 // Sans lui, le script s'arrête proprement (« envoi ignoré »).
@@ -38,6 +41,14 @@ function maintenantParis() {
   }).formatToParts(new Date()).map(x => [x.type, x.value]));
   return { jour: `${p.year}-${p.month}-${p.day}`, heure: Number(p.hour) };
 }
+// minutes écoulées depuis minuit, heure de Paris
+function minutesParis() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('fr-FR', {
+    timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return Number(p.hour) * 60 + Number(p.minute) + Number(p.second) / 60;
+}
+const fichier = (args.find(a => a.startsWith('--fichier=')) || '').slice(10);
 const sujet = (args.find(a => a.startsWith('--sujet=')) || '--sujet=hebdo').slice(8);
 const SITE = 'https://pausecardio.fr/';
 
@@ -101,18 +112,27 @@ async function jeton(compte) {
 }
 
 async function principal() {
+  const semaine = fichier
+    ? JSON.parse((await import('node:fs')).readFileSync(fichier, 'utf8'))
+    : await lireSemaine();
+  const m = composer(semaine);
   if (auto) {
     const ici = maintenantParis();
     console.log('PARIS    ' + ici.jour + ' ' + ici.heure + ' h');
-    if (ici.heure !== 7) { console.log('ATTENTE  pas 7 h à Paris : rien à faire à ce passage'); return; }
-    var aujourdhui = ici.jour;
+    if (semaine.date !== ici.jour) {
+      console.log('RIEN     dernier courriel du ' + semaine.date + ', pas d’aujourd’hui : pas de notification');
+      return;
+    }
+    if (m.calme && !forcer) { console.log('CALME    semaine sans sortie : pas de notification'); return; }
+    // même heure que le courriel : 7 h, ou 7 h 50 pour un récapitulatif de congrès
+    const cible = semaine.congres ? 7 * 60 + 50 : 7 * 60;
+    const attente = Math.round((cible - minutesParis()) * 60 * 1000);
+    if (attente > 0 && !essai) {
+      if (attente > 5 * 3600 * 1000) { console.log('RIEN     heure d’envoi trop lointaine'); return; }
+      console.log('ATTENTE  ' + Math.round(attente / 60000) + ' min, jusqu’à l’heure du courriel');
+      await new Promise(r => setTimeout(r, attente));
+    }
   }
-  const semaine = await lireSemaine();
-  if (auto && semaine.date !== aujourdhui) {
-    console.log('RIEN     dernier courriel du ' + semaine.date + ', pas d’aujourd’hui : pas de notification');
-    return;
-  }
-  const m = composer(semaine);
   console.log('SUJET    ' + sujet);
   console.log('TITRE    ' + m.titre);
   console.log('TEXTE    ' + m.corps);

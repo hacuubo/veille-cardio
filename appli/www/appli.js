@@ -192,6 +192,56 @@
     '.pc-inter input:checked + span::after { transform: translateX(20px); }',
     '.pc-inter input:disabled + span { opacity: .45; }',
 
+    /* volet de lecture */
+    'html.pc-volet-ouvert, html.pc-volet-ouvert body { overflow: hidden; }',
+    '.pc-volet { position: fixed; inset: 0; z-index: 186; }',
+    '.pc-volet[hidden] { display: none; }',
+    '.pc-volet-fond { position: absolute; inset: 0; background: rgba(11,11,11,.38); opacity: 0; transition: opacity .25s ease; }',
+    '.pc-volet.ouvert .pc-volet-fond { opacity: 1; }',
+    '.pc-volet-feuille { position: absolute; left: 0; right: 0; top: calc(var(--pc-haut) + 6px); bottom: 0;',
+    '  background: var(--page, #f9f9f7); border-radius: 22px 22px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.16);',
+    '  transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); overflow: hidden; }',
+    '.pc-volet.ouvert .pc-volet-feuille { transform: translateY(0); }',
+    '.pc-volet-feuille.pc-reco { background: #fbf4f3; }',
+    '.pc-volet-defile { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;',
+    '  padding-bottom: calc(76px + var(--pc-bas)); }',
+    '.pc-v-tete { position: relative; padding: 8px 22px 12px; }',
+    '.pc-v-poignee { width: 40px; height: 5px; border-radius: 3px; background: var(--baseline, #c3c2b7); margin: 0 auto 12px; }',
+    '.pc-v-fermer { position: absolute; right: 10px; top: 6px; width: 44px; height: 44px; border: 0; background: none;',
+    '  font-size: 28px; line-height: 1; color: var(--text-muted, #898781); }',
+    '.pc-v-sur { margin: 0 44px 10px 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.4; }',
+    '.pc-v-cle { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--surface-1, #fcfcfb);',
+    '  border: 1px solid var(--grid, #e1e0d9); font-size: 14.5px; line-height: 1.45; color: var(--text-primary, #1f1e1b); }',
+    '.pc-v-cle span { display: block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;',
+    '  color: var(--text-muted, #898781); margin-bottom: 3px; }',
+    '.pc-v-titre { margin: 0 0 6px; font-size: 19px; font-weight: 700; line-height: 1.3; }',
+    '.pc-v-orig-titre { margin: 0; font-size: 13.5px; line-height: 1.4; font-style: italic; color: var(--text-secondary, #52514e); }',
+    '.pc-v-sommaire { position: sticky; top: 0; z-index: 2; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;',
+    '  padding: 10px 22px; background: inherit; border-bottom: 1px solid var(--grid, #e1e0d9); }',
+    '.pc-volet-feuille .pc-v-sommaire { background: var(--page, #f9f9f7); }',
+    '.pc-volet-feuille.pc-reco .pc-v-sommaire { background: #fbf4f3; }',
+    '.pc-v-sommaire::-webkit-scrollbar { display: none; }',
+    '.pc-v-sommaire button { flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: 16px; font: inherit;',
+    '  font-size: 13px; font-weight: 600; background: var(--wash, #efeee8); color: var(--text-secondary, #52514e); }',
+    '.pc-v-sommaire button[aria-current="true"] { background: var(--text-primary, #141412); color: var(--page, #fff); }',
+    '.pc-v-corps { padding: 6px 22px 0; max-width: 68ch; }',
+    '.pc-v-partie h3 { margin: 18px 0 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;',
+    '  color: var(--text-muted, #898781); }',
+    '.pc-v-partie p, .pc-v-partie li { font-size: 16px; line-height: 1.55; color: var(--text-primary, #1f1e1b); margin: 0 0 10px; }',
+    '.pc-v-partie ul { padding-left: 20px; margin: 0 0 10px; }',
+    '.pc-v-partie a { color: var(--brand, #b42f2f); }',
+    '.pc-v-sig { margin: 18px 0 8px; font-size: 12.5px; line-height: 1.45; color: var(--text-muted, #898781); }',
+    '.pc-v-actions { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 4px;',
+    '  padding: 10px 16px calc(10px + var(--pc-bas)); background: color-mix(in srgb, var(--page, #f9f9f7) 96%, transparent);',
+    '  border-top: 1px solid var(--grid, #e1e0d9); transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); }',
+    '.pc-volet.ouvert .pc-v-actions { transform: none; }',
+    '.pc-v-actions button { width: 48px; height: 48px; border: 0; background: none; color: var(--text-primary, #0b0b0b); }',
+    '.pc-v-actions button[aria-pressed="true"] { color: var(--brand, #d03b3b); }',
+    '.pc-v-actions button[aria-pressed="true"] svg { fill: currentColor; }',
+    '.pc-v-actions button.pc-v-lu[aria-pressed="true"] svg { fill: none; stroke-width: 2.4; }',
+    '.pc-v-orig { margin-left: auto; height: 44px; padding: 0 18px; border-radius: 22px; background: var(--text-primary, #141412);',
+    '  color: var(--page, #f2f1ea) !important; text-decoration: none; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }',
+    '.pc-v-orig[hidden] { display: none; }',
     /* petit message */
     '.pc-toast { position: fixed; left: 50%; bottom: calc(' + (ONGLETS + 16) + 'px + var(--pc-bas)); z-index: 195;',
     '  transform: translate(-50%, 8px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;',
@@ -651,18 +701,9 @@
   function ouvrirArticle(item) {
     if (!item) return;
     fermerSemaine();
-    effacerRecherche();
-    // un article déjà mis en favori ou coché lu vit dans sa propre liste
     var carte = carteDe(item);
-    if (carte && carte.classList.contains('fav')) { if (!puceActive('fav')) puce('fav').click(); }
-    else if (carte && carte.classList.contains('lu')) { if (!puceActive('lus')) puce('lus').click(); }
-    else vueTout();
-    // une sortie d'une surspécialité masquée de l'accueil reste consultable d'ici
-    var sec = carte && carte.closest('section.spec');
-    if (sec && sec.classList.contains('pc-masquee')) sec.classList.add('pc-montree');
-    if (carte && !puceActive('fav') && !puceActive('lus')) montrerSpec(carte.dataset.spec);
-    item.click();   // le site ouvre le tiroir, déplie la fiche et la fait venir à l'écran
-    peindreOnglets();
+    if (carte) ouvrirVolet(carte);   // la fiche s'ouvre dans le volet, sans quitter l'écran
+    else item.click();
   }
   function ouvrirSemaine() {
     fermerReglages();
@@ -851,19 +892,177 @@
     sections().forEach(function (s) { s.classList.remove('pc-courante'); });
     appliquerMode();
   }
-  function ouvrirCarte(carte) {
-    effacerRecherche();
-    if (carte.classList.contains('fav')) { if (!puceActive('fav')) puce('fav').click(); }
-    else if (carte.classList.contains('lu')) { if (!puceActive('lus')) puce('lus').click(); }
-    else { vueTout(); montrerSpec(carte.dataset.spec); }
-    var sec = carte.closest('section.spec');
-    if (sec && !sec.classList.contains('ouvert')) { var t = sec.querySelector('.spec-h'); if (t) t.click(); }
-    setTimeout(function () {
-      if (!carte.classList.contains('exp')) { var r = carte.querySelector('.artrow'); if (r) r.click(); }
-      setTimeout(function () { allerA(carte); }, 260);
-    }, 60);
-    peindreOnglets();
+  function ouvrirCarte(carte) { ouvrirVolet(carte); }
+
+  // ---------- volet de lecture (volet B, retenu le 29/11/2026) ----------
+  // Toucher un article, où qu'il soit (fil, « Cette semaine », recherche, Favoris, Lus,
+  // page d'une surspécialité), ouvre sa fiche dans un volet qui monte du bas, sans quitter
+  // l'écran : le résultat principal d'abord, puis l'accroche et le titre d'origine, une rangée
+  // de raccourcis (En pratique, Résumé, Question, Méthode, Résultats, Limites) et la fiche en
+  // texte continu. Le contenu est repris tel quel de la carte du site.
+  var COURTS_FICHE = { 'Question clinique': 'Question', 'Résultats clés': 'Résultats', 'Méthode': 'Méthode', 'Limites': 'Limites' };
+  var volet = null, carteVolet = null;
+
+  function compter(chemin, titre) {
+    try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: chemin, title: titre, event: true }); } catch (e) {}
   }
+
+  function batirVolet() {
+    var v = document.createElement('div');
+    v.className = 'pc-volet';
+    v.hidden = true;
+    v.innerHTML = '<div class="pc-volet-fond"></div>'
+      + '<div class="pc-volet-feuille" role="dialog" aria-modal="true" aria-label="Fiche de l’article"><div class="pc-volet-defile"></div></div>'
+      + '<div class="pc-v-actions">'
+      + '<button type="button" class="pc-v-lu" aria-label="Marquer comme lu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M8.2 12.4l2.6 2.6 5-5.2"></path></svg></button>'
+      + '<button type="button" class="pc-v-fav" aria-label="Ajouter aux favoris"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.85-4.2 4.1 1 5.8L12 16.9l-5.2 2.75 1-5.8-4.2-4.1 5.8-.85z"></path></svg></button>'
+      + '<button type="button" class="pc-v-part" aria-label="Partager"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"></path><path d="M6 11.5H5v9h14v-9h-1"></path></svg></button>'
+      + '<a class="pc-v-orig" target="_blank" rel="noopener">Article original <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"></path></svg></a>'
+      + '</div>';
+    document.body.appendChild(v);
+    v.querySelector('.pc-volet-fond').addEventListener('click', fermerVolet);
+    v.querySelector('.pc-v-lu').addEventListener('click', function () {
+      var b = carteVolet && carteVolet.querySelector('.lu-chk'); if (b) b.click(); peindreActionsVolet();
+    });
+    v.querySelector('.pc-v-fav').addEventListener('click', function () {
+      var b = carteVolet && carteVolet.querySelector('.fav-btn'); if (b) b.click(); peindreActionsVolet();
+    });
+    v.querySelector('.pc-v-part').addEventListener('click', function () {
+      var b = carteVolet && carteVolet.querySelector('.btn.partage'); if (b) b.click();
+    });
+    // glisser la tête du volet vers le bas le referme
+    var feuille = v.querySelector('.pc-volet-feuille'), defile = v.querySelector('.pc-volet-defile');
+    var depart = null, ecart = 0;
+    feuille.addEventListener('touchstart', function (e) {
+      depart = defile.scrollTop <= 0 ? e.touches[0].clientY : null; ecart = 0;
+    }, { passive: true });
+    feuille.addEventListener('touchmove', function (e) {
+      if (depart === null) return;
+      ecart = Math.max(0, e.touches[0].clientY - depart);
+      if (ecart > 0) feuille.style.transform = 'translateY(' + ecart + 'px)';
+    }, { passive: true });
+    feuille.addEventListener('touchend', function () {
+      if (depart === null) return;
+      feuille.style.transform = '';
+      if (ecart > 110) fermerVolet();
+      depart = null;
+    });
+    return v;
+  }
+
+  function peindreActionsVolet() {
+    if (!volet || !carteVolet) return;
+    var lu = carteVolet.classList.contains('lu'), fav = carteVolet.classList.contains('fav');
+    var bl = volet.querySelector('.pc-v-lu'), bf = volet.querySelector('.pc-v-fav');
+    bl.setAttribute('aria-pressed', lu ? 'true' : 'false');
+    bl.setAttribute('aria-label', lu ? 'Remettre en non lu' : 'Marquer comme lu');
+    bf.setAttribute('aria-pressed', fav ? 'true' : 'false');
+    bf.setAttribute('aria-label', fav ? 'Retirer des favoris' : 'Ajouter aux favoris');
+  }
+
+  function ouvrirVolet(carte) {
+    if (!carte) return;
+    if (!volet) volet = batirVolet();
+    carteVolet = carte;
+    var sec = carte.closest('section.spec');
+    var coul = sec ? couleurSpec(sec) : 'var(--text-muted)';
+    var sub = carte.querySelector('.art-sub'), titre = carte.querySelector('.art-title');
+    var fr = carte.querySelector('.art-fr');
+    var cle = carte.querySelector('.cle'), verdict = carte.querySelector('.verdict'), sum = carte.querySelector('.sum');
+    var fiche = carte.querySelector('.fiche');
+    var reco = carte.classList.contains('reco');
+
+    var morceaux = [];   // [libellé court, id, html]
+    if (verdict) {
+      var v = verdict.cloneNode(true); var b = v.querySelector('b'); if (b) b.remove();
+      morceaux.push(['En pratique', 'pc-v-pratique', '<p>' + v.innerHTML.replace(/^\s*:?\s*/, '') + '</p>']);
+    }
+    if (sum) morceaux.push(['Résumé', 'pc-v-resume', '<p>' + sum.innerHTML + '</p>']);
+    if (fiche) {
+      var courant = null;
+      Array.prototype.forEach.call(fiche.children, function (el) {
+        if (el.tagName === 'H4') {
+          var nom = el.textContent.trim();
+          courant = [COURTS_FICHE[nom] || nom, 'pc-v-' + morceaux.length, '', nom];
+          morceaux.push(courant);
+        } else if (courant && !el.classList.contains('sig') && !el.classList.contains('verdict')) {
+          courant[2] += el.outerHTML;
+        }
+      });
+    }
+    var signature = fiche && fiche.querySelector('.sig');
+    var liens = Array.prototype.slice.call(carte.querySelectorAll('.actions a[href^="http"]'));
+
+    var html = '<div class="pc-v-tete">'
+      + '<div class="pc-v-poignee" aria-hidden="true"></div>'
+      + '<button type="button" class="pc-v-fermer" aria-label="Fermer la fiche">×</button>'
+      + '<p class="pc-v-sur" style="color: color-mix(in srgb, ' + coul + ' 72%, #000)">' + echapper(sec ? nomSpec(sec) : '')
+      + (sub ? ' · ' + echapper(sub.textContent) : '') + '</p>'
+      + (cle && cle.textContent.trim() ? '<div class="pc-v-cle"><span>Résultat principal</span>' + cle.innerHTML + '</div>' : '')
+      + '<h2 class="pc-v-titre">' + echapper(fr && fr.textContent.trim() ? fr.textContent : (titre ? titre.textContent : '')) + '</h2>'
+      + (titre && fr && fr.textContent.trim() ? '<p class="pc-v-orig-titre">' + echapper(titre.textContent) + '</p>' : '')
+      + '</div>'
+      + '<nav class="pc-v-sommaire" aria-label="Sommaire de la fiche">' + morceaux.map(function (m, i) {
+          return '<button type="button" data-cible="' + m[1] + '"' + (i === 0 ? ' aria-current="true"' : '') + '>' + echapper(m[0]) + '</button>';
+        }).join('') + '</nav>'
+      + '<div class="pc-v-corps">' + morceaux.map(function (m) {
+          return '<section id="' + m[1] + '" class="pc-v-partie"><h3' + (m[0] === 'En pratique' ? ' style="color: color-mix(in srgb, ' + coul + ' 72%, #000)"' : '') + '>'
+            + echapper(m[3] || m[0]) + '</h3>' + m[2] + '</section>';
+        }).join('')
+      + (liens.length ? '<section class="pc-v-partie"><h3>Sources</h3><ul>' + liens.map(function (a) {
+          return '<li><a href="' + echapper(a.href) + '" target="_blank" rel="noopener">' + echapper(a.textContent.replace(/\s*↗\s*$/, '')) + '</a></li>';
+        }).join('') + '</ul></section>' : '')
+      + (signature ? '<p class="pc-v-sig">' + echapper(signature.textContent) + '</p>' : '')
+      + '</div>';
+
+    var defile = volet.querySelector('.pc-volet-defile');
+    defile.innerHTML = html;
+    defile.scrollTop = 0;
+    volet.querySelector('.pc-volet-feuille').classList.toggle('pc-reco', reco);
+    defile.querySelector('.pc-v-fermer').addEventListener('click', fermerVolet);
+    defile.querySelectorAll('.pc-v-sommaire button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var cible = defile.querySelector('#' + b.dataset.cible);
+        var nav = defile.querySelector('.pc-v-sommaire');
+        if (cible) defile.scrollTo({ top: cible.offsetTop - nav.offsetHeight - 8, behavior: 'smooth' });
+      });
+    });
+    // le raccourci de la partie en cours de lecture reste allumé
+    defile.onscroll = function () {
+      var nav = defile.querySelector('.pc-v-sommaire'); if (!nav) return;
+      var haut = defile.scrollTop + nav.offsetHeight + 20, courant = null;
+      defile.querySelectorAll('.pc-v-partie[id]').forEach(function (s) { if (s.offsetTop <= haut) courant = s.id; });
+      nav.querySelectorAll('button').forEach(function (b, i) {
+        b.setAttribute('aria-current', (courant ? b.dataset.cible === courant : i === 0) ? 'true' : 'false');
+      });
+    };
+    var orig = volet.querySelector('.pc-v-orig');
+    if (liens.length) { orig.href = liens[0].href; orig.hidden = false; } else orig.hidden = true;
+    peindreActionsVolet();
+    volet.hidden = false;
+    racine.classList.add('pc-volet-ouvert');
+    requestAnimationFrame(function () { volet.classList.add('ouvert'); });
+    compter('fiche/' + carte.id, titre ? titre.textContent : carte.id);
+  }
+
+  function fermerVolet() {
+    if (!volet || volet.hidden) return;
+    volet.classList.remove('ouvert');
+    racine.classList.remove('pc-volet-ouvert');
+    setTimeout(function () { volet.hidden = true; rendreFilPlusTard(); }, 260);
+  }
+
+  // Dans l'appli, toucher la ligne d'un article (listes du site : recherche, Favoris, Lus,
+  // page d'une surspécialité) ouvre aussi le volet, au lieu de déplier la fiche sur place.
+  document.addEventListener('click', function (e) {
+    var ligne = e.target.closest && e.target.closest('.artrow');
+    if (!ligne || !racine.classList.contains('pc-appli') || !document.querySelector('.pc-onglets')) return;
+    var carte = ligne.closest('article.card');
+    if (!carte) return;
+    e.preventDefault();
+    e.stopPropagation();
+    ouvrirVolet(carte);
+  }, true);
 
   var minuterieFil = null;
   function rendreFilPlusTard() { clearTimeout(minuterieFil); minuterieFil = setTimeout(rendreFil, 120); }
@@ -948,11 +1147,9 @@
     new MutationObserver(appliquerMode).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     rendreFil();
     appliquerMode();
-    // arrivée sur un article précis (lien d'un courriel, partage) : on montre sa surspécialité
+    // arrivée sur un article précis (lien d'un courriel, partage) : sa fiche s'ouvre dans le volet
     var cible = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (cible && cible.classList.contains('card') && !cible.classList.contains('fav') && !cible.classList.contains('lu')) {
-      montrerSpec(cible.dataset.spec);
-    }
+    if (cible && cible.classList.contains('card')) setTimeout(function () { ouvrirVolet(cible); }, 400);
   }
 
   // ---------- mise en place, une fois la page du site construite ----------

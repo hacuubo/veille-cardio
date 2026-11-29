@@ -103,6 +103,19 @@ class PauseCardioViewController: CAPBridgeViewController {
         webView.backgroundColor = fond
         webView.scrollView.backgroundColor = fond
 
+        // Double sauvegarde des choix du lecteur (favoris, lus, surspécialités, réglages) :
+        // la page les garde dans son stockage, et appli.js en envoie une copie ici, rangée
+        // dans les réglages de l'application. Au lancement, toute clé absente du stockage de
+        // la page est remise en place depuis cette copie — avant le site et avant appli.js.
+        if let sauvegarde = UserDefaults.standard.dictionary(forKey: "pcSauvegarde") as? [String: String], !sauvegarde.isEmpty,
+           let json = try? JSONSerialization.data(withJSONObject: sauvegarde),
+           let texte = String(data: json, encoding: .utf8) {
+            let restaurer = "(function(){if(location.hostname!=='pausecardio.fr')return;try{var s=\(texte);"
+                + "for(var k in s){if(localStorage.getItem(k)===null)localStorage.setItem(k,s[k]);}}catch(e){}})();"
+            controleur.addUserScript(WKUserScript(source: restaurer, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        controleur.add(SauvegardeLecteur(), name: "pcSauvegarde")
+
         if let url = Bundle.main.url(forResource: "appli", withExtension: "js", subdirectory: "public"),
            let source = try? String(contentsOf: url, encoding: .utf8) {
             scriptAppli = source
@@ -244,5 +257,23 @@ class PauseCardioViewController: CAPBridgeViewController {
         // sur la copie hors ligne, « recharger » veut dire : retenter le vrai site
         if copieAffichee { _ = bridge?.webView?.load(URLRequest(url: serveur)) } else { bridge?.webView?.reload() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { sender.endRefreshing() }
+    }
+}
+
+// MARK: - Copie des choix du lecteur
+//
+// Reçoit d'appli.js les clés « pc-… » du stockage de la page (favoris, lus, surspécialités,
+// réglages de l'appli) et les range dans les réglages de l'application, sur le téléphone.
+// Rien ne quitte le téléphone. Seule la page du vrai site peut écrire cette copie.
+final class SauvegardeLecteur: NSObject, WKScriptMessageHandler {
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame,
+              message.frameInfo.securityOrigin.host == "pausecardio.fr",
+              let donnees = message.body as? [String: Any] else { return }
+        var propre: [String: String] = [:]
+        for (cle, valeur) in donnees where cle.hasPrefix("pc-") && cle.count < 64 {
+            if let texte = valeur as? String, texte.count < 200_000 { propre[cle] = texte }
+        }
+        UserDefaults.standard.set(propre, forKey: "pcSauvegarde")
     }
 }

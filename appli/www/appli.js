@@ -19,6 +19,7 @@
  * Mémoire propre à l'appli (sur le téléphone, jamais envoyée) :
  *  pc-appli-suivies  liste des surspécialités favorites (codes data-spec)
  *  pc-appli-notif    « oui » si le lecteur a demandé les notifications
+ *  pc-appli-masquees surspécialités masquées de l'accueil (Réglages)
  *  pc-appli-annees   années affichées (par défaut : l'année en cours seule, comme le site)
  *  pc-appli-semaine  dernière liste « Cette semaine » consultée (pour la pastille de l'onglet)
  */
@@ -49,6 +50,13 @@
     /* haut de page allégé : la semaine passe dans son onglet, les années dans Réglages,
        l'inscription ne reste qu'en bas de page (version dépliée) */
     'html.pc-appli .recent, html.pc-appli #filters, html.pc-appli .abo:not(.plein) { display: none !important; }',
+    /* surspécialités masquées par le lecteur : seulement à l'accueil, pas pendant une
+       recherche ni dans les listes Favoris et Lus */
+    'html.pc-appli body:not(.searching):not(.vue-part) section.spec.pc-masquee:not(.pc-montree) { display: none !important; }',
+    /* « Cette semaine » : la surspécialité de chaque sortie, dans sa couleur */
+    '.pc-sem-item { border-left: 4px solid var(--pc-coul, transparent) !important; }',
+    '.pc-sem-spec { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;',
+    '  color: var(--pc-coul, var(--text-muted)); margin-bottom: 3px; }',
     /* feuille « Cette semaine » */
     '.pc-sem-item { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; border: 0;',
     '  background: none; font: inherit; color: inherit; padding: 12px 14px; box-sizing: border-box; }',
@@ -193,6 +201,28 @@
     var v = parseFloat(getComputedStyle(racine).getPropertyValue('--pc-haut-natif')) || 0;
     return v;
   }
+
+  // ---------- double sauvegarde des choix du lecteur ----------
+  // Les choix restent dans le stockage de la page, sur le téléphone. Une copie en est
+  // confiée au code natif (réglages de l'application), qui la remet en place au lancement
+  // si iOS avait vidé le stockage de la page. Rien ne quitte le téléphone.
+  var CLES_GARDEES = ['pc-favoris', 'pc-lus', 'pc-ouverts', 'pc-appli-suivies', 'pc-appli-masquees',
+    'pc-appli-annees', 'pc-appli-notif', 'pc-appli-avertissement', 'pc-appli-semaine'];
+  var derniereCopie = null;
+  function sauvegarder() {
+    if (location.hostname !== 'pausecardio.fr') return;
+    var canal = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pcSauvegarde;
+    if (!canal) return;
+    var copie = {};
+    CLES_GARDEES.forEach(function (k) { var v = lire(k); if (v !== null) copie[k] = v; });
+    var texte = JSON.stringify(copie);
+    if (texte === derniereCopie) return;
+    derniereCopie = texte;
+    try { canal.postMessage(copie); } catch (e) {}
+  }
+  setInterval(sauvegarder, 4000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') sauvegarder(); });
+  window.addEventListener('pagehide', sauvegarder);
   function allerA(el) {
     if (!el) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     var y = el.getBoundingClientRect().top + window.pageYOffset - haut() - 8;
@@ -205,6 +235,17 @@
     + 'stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'
     + '<path d="M9 3.5h6l-1 6.2 3.6 3.6v1.2H6.4v-1.2L10 9.7z"/><path d="M12 14.5v6"/></svg>';
   var suivies = new Set(lireListe('pc-appli-suivies'));
+  // surspécialités masquées de l'accueil (Réglages › Surspécialités affichées)
+  var masquees = new Set(lireListe('pc-appli-masquees'));
+  function peindreMasquees() {
+    sections().forEach(function (sec) { sec.classList.toggle('pc-masquee', masquees.has(sec.dataset.spec)); });
+    document.querySelectorAll('.pc-reglages input[data-affiche]').forEach(function (i) { i.checked = !masquees.has(i.dataset.affiche); });
+  }
+  function basculerAffichee(code, affichee) {
+    if (affichee) masquees.delete(code); else masquees.add(code);
+    garderListe('pc-appli-masquees', Array.from(masquees));
+    peindreMasquees();
+  }
 
   function sections() { return Array.prototype.slice.call(document.querySelectorAll('section.spec')); }
   function nomSpec(sec) { var h = sec.querySelector('.spec-h h2'); return h ? h.textContent.trim() : sec.dataset.spec; }
@@ -384,6 +425,11 @@
         + '<span class="pc-txt">' + nomSpec(sec) + '</span>'
         + '<span class="pc-inter"><input type="checkbox" role="switch" data-spec="' + sec.dataset.spec + '"><span></span></span></label>';
     }).join('');
+    var lignesAffichees = sections().map(function (sec) {
+      return '<label class="pc-ligne"><span class="pc-point" style="background:' + couleurSpec(sec) + '"></span>'
+        + '<span class="pc-txt">' + nomSpec(sec) + '</span>'
+        + '<span class="pc-inter"><input type="checkbox" role="switch" data-affiche="' + sec.dataset.spec + '"><span></span></span></label>';
+    }).join('');
     voile.innerHTML =
       '<div class="pc-feuille" role="dialog" aria-modal="true" aria-label="Réglages">'
       + '<div class="pc-feuille-h"><h2>Réglages</h2><button type="button" class="pc-fermer">Terminé</button></div>'
@@ -393,6 +439,8 @@
       + '</div><p class="pc-etat pc-notif-etat"></p></div>'
       + '<div class="pc-bloc"><h3>Années affichées</h3><div class="pc-carte">' + lignesAnnees() + '</div>'
       + '<p class="pc-note">Par défaut, seule l’année en cours est affichée. Cochez l’an dernier pour retrouver ses sorties.</p></div>'
+      + '<div class="pc-bloc"><h3>Surspécialités affichées à l’accueil</h3><div class="pc-carte">' + lignesAffichees + '</div>'
+      + '<p class="pc-note">Une surspécialité décochée disparaît de l’accueil. Elle reste dans les résultats de recherche, dans vos favoris et dans « Cette semaine ».</p></div>'
       + '<div class="pc-bloc"><h3>Surspécialités favorites</h3><div class="pc-carte">' + lignesSpecs + '</div>'
       + '<p class="pc-note">Les surspécialités favorites s’affichent en tête de liste. On peut aussi les épingler en touchant la punaise à droite de leur titre.</p></div>'
       + '<div class="pc-bloc"><h3>Avertissement</h3><div class="pc-carte"><div class="pc-ligne"><span class="pc-txt">'
@@ -410,6 +458,14 @@
     voile.querySelector('.pc-fermer').addEventListener('click', fermerReglages);
     voile.querySelectorAll('input[data-spec]').forEach(function (i) {
       i.addEventListener('change', function () { basculerSuivie(i.dataset.spec, i.checked); });
+    });
+    voile.querySelectorAll('input[data-affiche]').forEach(function (i) {
+      i.addEventListener('change', function () {
+        if (!i.checked && masquees.size >= sections().length - 1) {
+          i.checked = true; annoncer('Gardez au moins une surspécialité à l’accueil'); return;
+        }
+        basculerAffichee(i.dataset.affiche, i.checked);
+      });
     });
     voile.querySelectorAll('input[data-annee]').forEach(function (i) {
       i.addEventListener('change', function () {
@@ -453,6 +509,7 @@
     fermerSemaine();
     if (!feuille) feuille = batirReglages();
     peindreSuivies();
+    peindreMasquees();
     feuille.querySelectorAll('input[data-annee]').forEach(function (i) {
       var p = document.querySelector('.chip.yr[data-v="' + i.dataset.annee + '"]');
       i.checked = !!(p && p.getAttribute('aria-pressed') === 'true');
@@ -518,9 +575,13 @@
     var lignes = items.map(function (it, i) {
       var point = it.querySelector('.r-dot');
       var fr = it.querySelector('.r-fr');
-      return '<button type="button" class="pc-sem-item" data-i="' + i + '">'
-        + '<span class="pc-point" style="background:' + (point ? point.style.background : '') + '"></span>'
-        + '<span class="pc-sem-t">' + echapper(titreItem(it))
+      var coul = point ? point.style.background : '';
+      var carte = carteDe(it);
+      var sec = carte && document.querySelector('section.spec[data-spec="' + carte.dataset.spec + '"]');
+      return '<button type="button" class="pc-sem-item" data-i="' + i + '" style="--pc-coul:' + coul + '">'
+        + '<span class="pc-point" style="background:' + coul + '"></span>'
+        + '<span class="pc-sem-t">' + (sec ? '<span class="pc-sem-spec">' + echapper(nomSpec(sec)) + '</span>' : '')
+        + echapper(titreItem(it))
         + (fr ? '<span class="pc-sem-fr">' + echapper(fr.textContent) + '</span>' : '') + '</span>'
         + '<span class="pc-chev" aria-hidden="true">›</span></button>';
     }).join('');
@@ -544,6 +605,9 @@
     if (carte && carte.classList.contains('fav')) { if (!puceActive('fav')) puce('fav').click(); }
     else if (carte && carte.classList.contains('lu')) { if (!puceActive('lus')) puce('lus').click(); }
     else vueTout();
+    // une sortie d'une surspécialité masquée de l'accueil reste consultable d'ici
+    var sec = carte && carte.closest('section.spec');
+    if (sec && sec.classList.contains('pc-masquee')) sec.classList.add('pc-montree');
     item.click();   // le site ouvre le tiroir, déplie la fiche et la fait venir à l'écran
     peindreOnglets();
   }
@@ -627,6 +691,7 @@
     fermerSemaine();
     if (onglet === 'accueil') {
       effacerRecherche(); vueTout();
+      document.querySelectorAll('section.spec.pc-montree').forEach(function (s) { s.classList.remove('pc-montree'); });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (onglet === 'favoris' || onglet === 'lus') {
       effacerRecherche();
@@ -702,6 +767,7 @@
     apresOuverture(avertirUneFois);
     poserBandeauHorsLigne();
     poserEtoiles();
+    peindreMasquees();
     reprendreAnnees();
     poserOnglets();
     entretenirNotif();

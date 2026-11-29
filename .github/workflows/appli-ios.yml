@@ -25,6 +25,7 @@ on:
       - 'appli/**'
       - '!appli/notifications/**'
       - '!appli/outils/**'
+      - '!appli/**/*.md'
       - '.github/workflows/appli-ios.yml'
 
 permissions:

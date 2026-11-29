@@ -58,7 +58,7 @@
     '.pc-sem-item .pc-sem-fr { display: block; font-size: 13px; font-weight: 400; color: var(--text-secondary, #5f5e58); margin-top: 3px; }',
     '.pc-sem-item .pc-chev { color: var(--text-muted, #8a897f); margin-top: 2px; }',
     /* lecture sans réseau : bandeau en tête de la copie gardée sur le téléphone */
-    '.pc-hors-ligne { display: flex; align-items: center; gap: 10px; margin: 10px 14px 0; padding: 10px 14px;',
+    '.pc-hors-ligne { display: flex; align-items: center; gap: 10px; margin: 4px 0 22px; padding: 10px 14px;',
     '  border-radius: 12px; background: var(--wash, #efeee8); color: var(--text-secondary, #5f5e58);',
     '  font-size: 13px; line-height: 1.35; }',
     '.pc-hors-ligne b { color: var(--text-primary, #141412); }',

@@ -1,0 +1,35 @@
+# Application iPhone Pause Cardio — donner une version précise au groupe TestFlight « Amis »
+#
+# Le workflow appli-ios.yml le fait seul après chaque fabrication. Celui-ci sert à rattraper
+# une version (par exemple si Apple a mis plus de 40 minutes à la traiter) : écrire son numéro
+# de fabrication dans appli/testeurs/demande.txt sur la branche appli-beta. Ne touche ni au
+# site, ni au courriel, ni à la routine.
+name: Appli iPhone (testeurs)
+
+on:
+  push:
+    branches: [appli-beta]
+    paths:
+      - 'appli/testeurs/**'
+
+permissions:
+  contents: read
+
+jobs:
+  testeurs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+      APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Donner la version au groupe Amis
+        run: |
+          N=$(grep -v '^\s*#' appli/testeurs/demande.txt | tr -d ' \r' | grep -v '^$' | tail -1)
+          if [ -z "$N" ]; then echo "RIEN aucun numéro de fabrication"; exit 0; fi
+          node appli/outils/testeurs.mjs --build="$N" --attendre=40

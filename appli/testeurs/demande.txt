@@ -1,0 +1,3 @@
+# Numéro de fabrication (build) à donner au groupe TestFlight « Amis ».
+# Modifier ce fichier sur appli-beta relance appli-testeurs.yml pour ce numéro.
+23

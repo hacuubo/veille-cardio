@@ -57,9 +57,8 @@
 
     /* ---- accueil « Le fil » : pastilles, semaine, dernières parutions ---- */
     /* à l'accueil, les tiroirs du site laissent la place au fil ; ils reviennent pour une
-       recherche, les listes Favoris et Lus, et la page d'une surspécialité */
+       recherche et pour les listes Favoris et Lus */
     'html.pc-appli body.pc-accueil-fil section.spec, html.pc-appli body.pc-accueil-fil .site-head .sub { display: none !important; }',
-    'html.pc-appli body.pc-vue-spec section.spec:not(.pc-courante) { display: none !important; }',
     '.pc-fil { display: none; }',
     'html.pc-appli body.pc-accueil-fil .pc-fil { display: block; }',
     '.pc-pastilles { display: flex; gap: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;',
@@ -74,12 +73,16 @@
     '  background: color-mix(in srgb, var(--pc-c) 15%, transparent); font-size: 17px; font-weight: 800;',
     '  color: color-mix(in srgb, var(--pc-c) 72%, #000); }',
     '.pc-pastille-spec .pc-nom { font-size: 11.5px; font-weight: 600; white-space: nowrap; }',
-    '.pc-sem-hero { background: #141412; color: #f2f1ea; border-radius: 22px; padding: 18px; margin-bottom: 20px; }',
-    '.pc-sem-hero .pc-sh-sur { margin: 0 0 2px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #e2564f; }',
-    '.pc-sem-hero .pc-sh-titre { margin: 0 0 12px; font-size: 20px; font-weight: 700; }',
-    '.pc-sem-hero button { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; border: 0;',
-    '  background: none; color: inherit; font: inherit; font-size: 14.5px; line-height: 1.38; padding: 7px 0; }',
-    '.pc-sem-hero .pc-pt { width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; flex: none; }',
+    /* pastille cochée : la liste dessous ne montre plus que cette surspécialité */
+    '.pc-pastille-spec.pc-choisie .pc-anneau { border-color: var(--pc-c); }',
+    '.pc-pastille-spec.pc-choisie .pc-coeur { background: var(--pc-c); color: #fff; }',
+    '.pc-pastille-spec.pc-choisie .pc-nom { font-weight: 800; color: color-mix(in srgb, var(--pc-c) 72%, #000); }',
+    '.pc-fil-tete { display: flex; align-items: center; gap: 6px; min-height: 36px; margin: 0 2px 8px; }',
+    '.pc-fil-tete .pc-fil-titre { margin: 0; flex: 1; min-width: 0; }',
+    '.pc-fil-tete .pc-suivre { margin: 0; }',
+    '.pc-fil-tete .pc-tout { flex: none; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600;',
+    '  color: var(--brand, #d03b3b); padding: 8px 0 8px 8px; }',
+    '.pc-fil-vide { margin: 8px 2px; font-size: 14.5px; line-height: 1.45; color: var(--text-secondary, #5f5e58); }',
     '.pc-fil-titre { margin: 0 2px 10px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted, #898781); }',
     '.pc-fil-liste { display: flex; flex-direction: column; gap: 10px; }',
     '.pc-carte-fil { display: block; width: 100%; text-align: left; font: inherit; color: var(--text-primary, #0b0b0b);',
@@ -93,11 +96,6 @@
     '.pc-cf-meta { display: block; font-size: 13px; line-height: 1.35; color: var(--text-muted, #898781); }',
     '.pc-plus { display: block; width: 100%; margin: 14px 0 8px; height: 46px; border: 1px solid var(--grid, #e1e0d9);',
     '  border-radius: 14px; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--text-primary, #0b0b0b); }',
-    '.pc-retour-fil { position: fixed; left: 12px; top: calc(var(--pc-haut) + 8px); z-index: 160; border: 0; border-radius: 999px;',
-    '  padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; background: var(--text-primary, #141412);',
-    '  color: var(--page, #fff); box-shadow: 0 2px 8px rgba(0,0,0,.18); display: none; }',
-    'html.pc-appli body.pc-vue-spec .pc-retour-fil { display: block; }',
-    'html.pc-appli body.pc-vue-spec .wrap { padding-top: 56px; }',
     /* « Cette semaine » : la surspécialité de chaque sortie, dans sa couleur */
     '.pc-sem-item { border-left: 4px solid var(--pc-coul, transparent) !important; }',
     '.pc-sem-spec { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;',
@@ -214,22 +212,23 @@
     '  border: 1px solid var(--grid, #e1e0d9); font-size: 14.5px; line-height: 1.45; color: var(--text-primary, #1f1e1b); }',
     '.pc-v-cle span { display: block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;',
     '  color: var(--text-muted, #898781); margin-bottom: 3px; }',
-    '.pc-v-titre { margin: 0 0 6px; font-size: 19px; font-weight: 700; line-height: 1.3; }',
-    '.pc-v-orig-titre { margin: 0; font-size: 13.5px; line-height: 1.4; font-style: italic; color: var(--text-secondary, #52514e); }',
-    '.pc-v-sommaire { position: sticky; top: 0; z-index: 2; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;',
-    '  padding: 10px 22px; background: inherit; border-bottom: 1px solid var(--grid, #e1e0d9); }',
-    '.pc-volet-feuille .pc-v-sommaire { background: var(--page, #f9f9f7); }',
-    '.pc-volet-feuille.pc-reco .pc-v-sommaire { background: #fbf4f3; }',
-    '.pc-v-sommaire::-webkit-scrollbar { display: none; }',
-    '.pc-v-sommaire button { flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: 16px; font: inherit;',
-    '  font-size: 13px; font-weight: 600; background: var(--wash, #efeee8); color: var(--text-secondary, #52514e); }',
-    '.pc-v-sommaire button[aria-current="true"] { background: var(--text-primary, #141412); color: var(--page, #fff); }',
-    '.pc-v-corps { padding: 6px 22px 0; max-width: 68ch; }',
-    '.pc-v-partie h3 { margin: 18px 0 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;',
+    '.pc-v-titre { margin: 0 0 8px; font-size: 21px; font-weight: 700; line-height: 1.28; }',
+    '.pc-v-orig-titre { margin: 0 0 6px; font-size: 14px; line-height: 1.4; font-style: italic; color: var(--text-secondary, #52514e); }',
+    '.pc-v-meta { margin: 0; font-size: 13px; line-height: 1.4; color: var(--text-muted, #6f6e68); }',
+    '.pc-v-corps { padding: 4px 22px 0; max-width: 68ch; }',
+    '.pc-v-partie h3 { margin: 16px 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;',
     '  color: var(--text-muted, #898781); }',
     '.pc-v-partie p, .pc-v-partie li { font-size: 16px; line-height: 1.55; color: var(--text-primary, #1f1e1b); margin: 0 0 10px; }',
     '.pc-v-partie ul { padding-left: 20px; margin: 0 0 10px; }',
     '.pc-v-partie a { color: var(--brand, #b42f2f); }',
+    '.pc-v-plis { margin-top: 14px; border-top: 1px solid var(--grid, #e1e0d9); }',
+    '.pc-v-pli { border-bottom: 1px solid var(--grid, #e1e0d9); }',
+    '.pc-v-pli summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px;',
+    '  min-height: 50px; font-size: 15.5px; font-weight: 600; color: var(--text-primary, #0b0b0b); cursor: pointer; }',
+    '.pc-v-pli summary::-webkit-details-marker { display: none; }',
+    '.pc-v-pli summary svg { flex: none; color: var(--text-muted, #898781); transition: transform .2s ease; }',
+    '.pc-v-pli[open] summary svg { transform: rotate(180deg); }',
+    '.pc-v-pli .pc-v-partie { padding: 0 0 6px; }',
     '.pc-v-sig { margin: 18px 0 8px; font-size: 12.5px; line-height: 1.45; color: var(--text-muted, #898781); }',
     '.pc-v-actions { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 4px;',
     '  padding: 10px 16px calc(10px + var(--pc-bas)); background: var(--page, #f9f9f7);',
@@ -781,12 +780,13 @@
   function choisir(onglet) {
     if (onglet === 'reglages') { if (reglagesOuverts()) fermerReglages(); else ouvrirReglages(); return; }
     if (onglet === 'semaine') { if (semaineOuverte()) fermerSemaine(); else ouvrirSemaine(); return; }
+    var deja = ongletCourant() === onglet;
     fermerReglages();
     fermerSemaine();
     if (onglet === 'accueil') {
       effacerRecherche(); vueTout();
       document.querySelectorAll('section.spec.pc-montree').forEach(function (s) { s.classList.remove('pc-montree'); });
-      quitterSpec();
+      if (deja) { specChoisie = null; filMax = 20; }
       rendreFil();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (onglet === 'favoris' || onglet === 'lus') {
@@ -845,16 +845,18 @@
     else document.body.insertBefore(b, document.body.firstChild);
   }
 
-  // ---------- accueil « Le fil » (proposition 2, retenue le 29/11/2026) ----------
+  // ---------- accueil « Le fil » (proposition 2, retenue le 29/11/2026 ; revue le 30/11) ----------
   // En haut, une pastille par surspécialité (épinglées d'abord, anneau coloré s'il y a du
-  // nouveau cette semaine) ; puis le bloc « Cette semaine » ; puis les dernières parutions,
-  // toutes surspécialités mêlées, de la plus récente à la plus ancienne. Toucher une pastille
-  // ouvre la page de la surspécialité (le tiroir du site, seul) ; toucher une carte ouvre la
-  // fiche à sa place. Les tiroirs du site restent la vue des recherches, Favoris et Lus.
+  // nouveau cette semaine), puis les dernières parutions, toutes surspécialités mêlées, de la
+  // plus récente à la plus ancienne. Toucher une pastille la coche : la liste dessous ne montre
+  // plus que ses articles, sans changer de page ; la toucher à nouveau (ou « Tout ») revient à
+  // l'ensemble. Le bloc « Cette semaine » n'est plus à l'accueil : il a son onglet.
+  // Toucher un article ouvre sa fiche dans le volet. Les tiroirs du site restent la vue des
+  // recherches, Favoris et Lus.
   var COURTS = { rythmo: 'Rythmo.', interv: 'Interv.', imagerie: 'Imagerie', ic: 'Insuff. card.', usic: 'USIC',
     cmh: 'Cardiomyo.', prev: 'Prévention', sport: 'Sport', onco: 'Onco.' };
   var MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-  var specCourante = null;
+  var specChoisie = null;
   var filMax = 20;
 
   function anneesChoisies() {
@@ -874,33 +876,25 @@
 
   function appliquerMode() {
     var corps = document.body;
-    var autre = corps.classList.contains('searching') || corps.classList.contains('vue-part');
-    var fil = !autre && !specCourante;
-    var spec = !autre && !!specCourante;
+    var fil = !corps.classList.contains('searching') && !corps.classList.contains('vue-part');
     if (corps.classList.contains('pc-accueil-fil') !== fil) corps.classList.toggle('pc-accueil-fil', fil);
-    if (corps.classList.contains('pc-vue-spec') !== spec) corps.classList.toggle('pc-vue-spec', spec);
   }
-  function montrerSpec(code) {
-    specCourante = code;
-    sections().forEach(function (s) { s.classList.toggle('pc-courante', s.dataset.spec === code); });
-    var sec = document.querySelector('section.spec[data-spec="' + code + '"]');
-    appliquerMode();
-    if (sec && !sec.classList.contains('ouvert')) { var t = sec.querySelector('.spec-h'); if (t) t.click(); }
-  }
-  function quitterSpec() {
-    specCourante = null;
-    sections().forEach(function (s) { s.classList.remove('pc-courante'); });
-    appliquerMode();
+  function choisirSpec(code) {
+    specChoisie = specChoisie === code ? null : code;
+    filMax = 20;
+    rendreFil();
   }
   function ouvrirCarte(carte) { ouvrirVolet(carte); }
 
-  // ---------- volet de lecture (volet B, retenu le 29/11/2026) ----------
-  // Toucher un article, où qu'il soit (fil, « Cette semaine », recherche, Favoris, Lus,
-  // page d'une surspécialité), ouvre sa fiche dans un volet qui monte du bas, sans quitter
-  // l'écran : le résultat principal d'abord, puis l'accroche et le titre d'origine, une rangée
-  // de raccourcis (En pratique, Résumé, Question, Méthode, Résultats, Limites) et la fiche en
-  // texte continu. Le contenu est repris tel quel de la carte du site.
-  var COURTS_FICHE = { 'Question clinique': 'Question', 'Résultats clés': 'Résultats', 'Méthode': 'Méthode', 'Limites': 'Limites' };
+  // ---------- volet de lecture (volet A, retenu le 30/11/2026 après essai du volet B) ----------
+  // Toucher un article, où qu'il soit (fil, « Cette semaine », recherche, Favoris, Lus), ouvre
+  // sa fiche dans un volet qui monte du bas, sans quitter l'écran. Ordre de lecture : le
+  // résultat principal, l'accroche, le titre d'origine et sa ligne de repère, le résumé,
+  // « En pratique », puis les parties de la fiche repliées (Question clinique, Méthode,
+  // Résultats clés, Limites, Sources), qu'un appui déplie. Le contenu est repris tel quel de
+  // la carte du site.
+  var PLIE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" '
+    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var volet = null, carteVolet = null;
 
   function compter(chemin, titre) {
@@ -972,77 +966,51 @@
     var fiche = carte.querySelector('.fiche');
     var reco = carte.classList.contains('reco');
 
-    var morceaux = [];   // [libellé court, id, html]
+    var resume = sum ? '<section class="pc-v-partie"><h3>Résumé</h3><p>' + sum.innerHTML + '</p></section>' : '';
+    var pratique = '';
     if (verdict) {
       var v = verdict.cloneNode(true); var b = v.querySelector('b'); if (b) b.remove();
-      morceaux.push(['En pratique', 'pc-v-pratique', '<p>' + v.innerHTML.replace(/^\s*:?\s*/, '') + '</p>']);
+      pratique = '<section class="pc-v-partie"><h3 style="color: color-mix(in srgb, ' + coul + ' 72%, #000)">En pratique</h3><p>'
+        + v.innerHTML.replace(/^\s*:?\s*/, '') + '</p></section>';
     }
-    if (sum) morceaux.push(['Résumé', 'pc-v-resume', '<p>' + sum.innerHTML + '</p>']);
+    var plis = [];   // [titre, html]
     if (fiche) {
       var courant = null;
       Array.prototype.forEach.call(fiche.children, function (el) {
-        if (el.tagName === 'H4') {
-          var nom = el.textContent.trim();
-          courant = [COURTS_FICHE[nom] || nom, 'pc-v-' + morceaux.length, '', nom];
-          morceaux.push(courant);
-        } else if (courant && !el.classList.contains('sig') && !el.classList.contains('verdict')) {
-          courant[2] += el.outerHTML;
-        }
+        if (el.tagName === 'H4') { courant = [el.textContent.trim(), '']; plis.push(courant); }
+        else if (courant && !el.classList.contains('sig') && !el.classList.contains('verdict')) courant[1] += el.outerHTML;
       });
     }
+    plis = plis.filter(function (p) { return texte(p[1]); });
     var signature = fiche && fiche.querySelector('.sig');
     var liens = Array.prototype.slice.call(carte.querySelectorAll('.actions a[href^="http"]'));
+    if (liens.length) plis.push(['Sources', '<ul>' + liens.map(function (a) {
+      return '<li><a href="' + echapper(a.href) + '" target="_blank" rel="noopener">' + echapper(a.textContent.replace(/\s*↗\s*$/, '')) + '</a></li>';
+    }).join('') + '</ul>']);
 
+    var avecFr = fr && fr.textContent.trim();
     var html = '<div class="pc-v-tete">'
       + '<div class="pc-v-poignee" aria-hidden="true"></div>'
       + '<button type="button" class="pc-v-fermer" aria-label="Fermer la fiche">×</button>'
-      + '<p class="pc-v-sur" style="color: color-mix(in srgb, ' + coul + ' 72%, #000)">' + echapper(sec ? nomSpec(sec) : '')
-      + (sub ? ' · ' + echapper(sub.textContent) : '') + '</p>'
+      + '<p class="pc-v-sur" style="color: color-mix(in srgb, ' + coul + ' 72%, #000)">' + echapper(sec ? nomSpec(sec) : '') + '</p>'
       + (cle && cle.textContent.trim() ? '<div class="pc-v-cle"><span>Résultat principal</span>' + cle.innerHTML + '</div>' : '')
-      + '<h2 class="pc-v-titre">' + echapper(fr && fr.textContent.trim() ? fr.textContent : (titre ? titre.textContent : '')) + '</h2>'
-      + (titre && fr && fr.textContent.trim() ? '<p class="pc-v-orig-titre">' + echapper(titre.textContent) + '</p>' : '')
+      + '<h2 class="pc-v-titre">' + echapper(avecFr ? fr.textContent : (titre ? titre.textContent : '')) + '</h2>'
+      + (titre && avecFr ? '<p class="pc-v-orig-titre">' + echapper(titre.textContent) + '</p>' : '')
+      + (sub ? '<p class="pc-v-meta">' + echapper(sub.textContent) + '</p>' : '')
       + '</div>'
-      + '<nav class="pc-v-sommaire" aria-label="Sommaire de la fiche">' + morceaux.map(function (m, i) {
-          return '<button type="button" data-cible="' + m[1] + '"' + (i === 0 ? ' aria-current="true"' : '') + '>' + echapper(m[0]) + '</button>';
-        }).join('') + '</nav>'
-      + '<div class="pc-v-corps">' + morceaux.map(function (m) {
-          return '<section id="' + m[1] + '" class="pc-v-partie"><h3' + (m[0] === 'En pratique' ? ' style="color: color-mix(in srgb, ' + coul + ' 72%, #000)"' : '') + '>'
-            + echapper(m[3] || m[0]) + '</h3>' + m[2] + '</section>';
-        }).join('')
-      + (liens.length ? '<section class="pc-v-partie"><h3>Sources</h3><ul>' + liens.map(function (a) {
-          return '<li><a href="' + echapper(a.href) + '" target="_blank" rel="noopener">' + echapper(a.textContent.replace(/\s*↗\s*$/, '')) + '</a></li>';
-        }).join('') + '</ul></section>' : '')
+      + '<div class="pc-v-corps">' + resume + pratique
+      + (plis.length ? '<div class="pc-v-plis">' + plis.map(function (p) {
+          return '<details class="pc-v-pli"><summary>' + echapper(p[0]) + PLIE + '</summary><div class="pc-v-partie">' + p[1] + '</div></details>';
+        }).join('') + '</div>' : '')
       + (signature ? '<p class="pc-v-sig">' + echapper(signature.textContent) + '</p>' : '')
       + '</div>';
 
     var defile = volet.querySelector('.pc-volet-defile');
     defile.innerHTML = html;
     try { defile.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { defile.scrollTop = 0; }
-    var choixManuel = 0;
+    defile.onscroll = null;
     volet.querySelector('.pc-volet-feuille').classList.toggle('pc-reco', reco);
     defile.querySelector('.pc-v-fermer').addEventListener('click', fermerVolet);
-    defile.querySelectorAll('.pc-v-sommaire button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var cible = defile.querySelector('#' + b.dataset.cible);
-        var nav = defile.querySelector('.pc-v-sommaire');
-        choixManuel = Date.now();
-        nav.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-current', x === b ? 'true' : 'false'); });
-        if (cible) defile.scrollTo({ top: cible.offsetTop - nav.offsetHeight - 8, behavior: 'smooth' });
-      });
-    });
-    // le raccourci de la partie en cours de lecture reste allumé
-    defile.onscroll = function () {
-      var nav = defile.querySelector('.pc-v-sommaire'); if (!nav) return;
-      if (Date.now() - choixManuel < 900) return;   // le lecteur vient de toucher un raccourci
-      var haut = defile.scrollTop + nav.offsetHeight + 20, courant = null;
-      var parties = defile.querySelectorAll('.pc-v-partie[id]');
-      parties.forEach(function (s) { if (s.offsetTop <= haut) courant = s.id; });
-      // tout en bas de la fiche : la dernière partie est celle qu'on lit
-      if (defile.scrollTop + defile.clientHeight >= defile.scrollHeight - 4 && parties.length) courant = parties[parties.length - 1].id;
-      nav.querySelectorAll('button').forEach(function (b, i) {
-        b.setAttribute('aria-current', (courant ? b.dataset.cible === courant : i === 0) ? 'true' : 'false');
-      });
-    };
     var orig = volet.querySelector('.pc-v-orig');
     if (liens.length) { orig.href = liens[0].href; orig.hidden = false; } else orig.hidden = true;
     peindreActionsVolet();
@@ -1084,53 +1052,71 @@
       return annees.indexOf(c.dataset.year) !== -1 && !masquees.has(c.dataset.spec);
     });
     var nouveautes = new Set(itemsSemaine().map(function (it) { var c = carteDe(it); return c && c.dataset.spec; }).filter(Boolean));
+    if (specChoisie && (masquees.has(specChoisie) || !document.querySelector('section.spec[data-spec="' + specChoisie + '"]'))) specChoisie = null;
 
-    // pastilles : surspécialités affichées, épinglées d'abord, puis l'ordre du site
-    var pastilles = sections().filter(function (s) { return !masquees.has(s.dataset.spec); }).map(function (s) {
+    // pastilles : surspécialités affichées, épinglées d'abord, puis de la plus fournie à la
+    // moins fournie (la règle du site), pour qu'une pastille désépinglée reprenne sa place
+    var nombre = {};
+    cartes.forEach(function (c) { nombre[c.dataset.spec] = (nombre[c.dataset.spec] || 0) + 1; });
+    var rangees = sections().filter(function (s) { return !masquees.has(s.dataset.spec); }).map(function (s, i) { return [s, i]; });
+    rangees.sort(function (a, b) {
+      var pa = suivies.has(a[0].dataset.spec) ? 0 : 1, pb = suivies.has(b[0].dataset.spec) ? 0 : 1;
+      return pa - pb || (nombre[b[0].dataset.spec] || 0) - (nombre[a[0].dataset.spec] || 0) || a[1] - b[1];
+    });
+    var pastilles = rangees.map(function (r) { return r[0]; }).map(function (s) {
       var code = s.dataset.spec;
-      var n = cartes.filter(function (c) { return c.dataset.spec === code; }).length;
+      var n = nombre[code] || 0;
+      var choisie = code === specChoisie;
       return '<button type="button" class="pc-pastille-spec' + (nouveautes.has(code) || suivies.has(code) ? ' pc-vive' : '')
-        + '" data-spec="' + code + '" style="--pc-c:' + couleurSpec(s) + '" aria-label="' + echapper(nomSpec(s) + ', ' + n + ' sorties') + '">'
+        + (choisie ? ' pc-choisie' : '') + '" aria-pressed="' + choisie + '"'
+        + ' data-spec="' + code + '" style="--pc-c:' + couleurSpec(s) + '" aria-label="' + echapper(nomSpec(s) + ', ' + n + ' sorties') + '">'
         + '<span class="pc-anneau"><span class="pc-coeur">' + n + '</span></span>'
         + '<span class="pc-nom">' + echapper(COURTS[code] || nomSpec(s)) + '</span></button>';
     }).join('');
 
-    // bloc « Cette semaine » : la liste du dernier courriel
-    var h = document.querySelector('.recent-h');
-    var titreSem = h && h.querySelector('b') ? h.querySelector('b').textContent : 'Cette semaine';
-    var items = itemsSemaine();
-    var semaine = items.length ? '<section class="pc-sem-hero" aria-label="' + echapper(titreSem) + '">'
-      + '<p class="pc-sh-sur">' + echapper(titreSem) + '</p>'
-      + '<p class="pc-sh-titre">' + items.length + (items.length > 1 ? ' nouvelles sorties' : ' nouvelle sortie') + '</p>'
-      + items.map(function (it, i) {
-          var fr = it.querySelector('.r-fr'), point = it.querySelector('.r-dot');
-          return '<button type="button" data-i="' + i + '"><span class="pc-pt" style="background:' + (point ? point.style.background : '') + '"></span>'
-            + '<span>' + echapper(fr ? fr.textContent : titreItem(it)) + '</span></button>';
-        }).join('') + '</section>' : '';
-
-    // dernières parutions
-    var triees = cartes.slice().sort(function (a, b) { return (b.dataset.paru || '').localeCompare(a.dataset.paru || ''); });
+    // dernières parutions, toutes surspécialités ou seulement la pastille cochée
+    var secChoisie = specChoisie && document.querySelector('section.spec[data-spec="' + specChoisie + '"]');
+    var gardees = specChoisie ? cartes.filter(function (c) { return c.dataset.spec === specChoisie; }) : cartes;
+    var triees = gardees.slice().sort(function (a, b) { return (b.dataset.paru || '').localeCompare(a.dataset.paru || ''); });
     var liste = triees.slice(0, filMax).map(function (c) {
       var sec = c.closest('section.spec');
       var fr = c.querySelector('.art-fr'), sub = c.querySelector('.art-sub'), titre = c.querySelector('.art-title');
       var meta = sub ? sub.textContent.split(' · ').filter(function (x, i) { return i !== 1; }).join(' · ') : '';
       return '<button type="button" class="pc-carte-fil' + (c.classList.contains('lu') ? ' pc-lu' : '') + '" data-id="' + echapper(c.id)
         + '" style="--pc-c:' + (sec ? couleurSpec(sec) : '') + '">'
-        + '<span class="pc-cf-haut"><span class="pc-cf-spec">' + echapper(sec ? nomSpec(sec) : '')
+        + '<span class="pc-cf-haut"><span class="pc-cf-spec">' + echapper(sec && !specChoisie ? nomSpec(sec) : '')
         + (c.classList.contains('fav') ? ' ★' : '') + '</span><span class="pc-cf-date">' + dateCourte(c.dataset.paru) + '</span></span>'
         + '<span class="pc-cf-titre">' + echapper(fr && fr.textContent.trim() ? fr.textContent : (titre ? titre.textContent : '')) + '</span>'
         + '<span class="pc-cf-meta">' + echapper(meta) + '</span></button>';
     }).join('');
 
-    fil.innerHTML = '<div class="pc-pastilles" role="list">' + pastilles + '</div>' + semaine
-      + '<h2 class="pc-fil-titre">Dernières parutions</h2><div class="pc-fil-liste">' + liste + '</div>'
+    var tete = secChoisie
+      ? '<div class="pc-fil-tete"><h2 class="pc-fil-titre" style="color: color-mix(in srgb, ' + couleurSpec(secChoisie) + ' 72%, #000)">'
+        + echapper(nomSpec(secChoisie)) + '</h2>'
+        + '<button type="button" class="pc-suivre" aria-pressed="' + suivies.has(specChoisie) + '" aria-label="'
+        + echapper((suivies.has(specChoisie) ? 'Retirer des favorites : ' : 'Épingler en tête : ') + nomSpec(secChoisie)) + '">' + EPINGLE + '</button>'
+        + '<button type="button" class="pc-tout">Tout</button></div>'
+      : '<div class="pc-fil-tete"><h2 class="pc-fil-titre">Dernières parutions</h2></div>';
+
+    var rang = fil.querySelector('.pc-pastilles');
+    var gauche = rang ? rang.scrollLeft : 0;
+    fil.innerHTML = '<div class="pc-pastilles" role="group" aria-label="Surspécialités">' + pastilles + '</div>' + tete
+      + (liste ? '<div class="pc-fil-liste">' + liste + '</div>'
+        : '<p class="pc-fil-vide">Aucune sortie dans cette surspécialité pour l’année affichée. Les années se choisissent dans Réglages.</p>')
       + (triees.length > filMax ? '<button type="button" class="pc-plus">Afficher plus</button>' : '');
+    fil.querySelector('.pc-pastilles').scrollLeft = gauche;
 
     fil.querySelectorAll('.pc-pastille-spec').forEach(function (b) {
-      b.addEventListener('click', function () { effacerRecherche(); vueTout(); montrerSpec(b.dataset.spec); window.scrollTo(0, 0); peindreOnglets(); });
+      b.addEventListener('click', function () { choisirSpec(b.dataset.spec); });
     });
-    fil.querySelectorAll('.pc-sem-hero button').forEach(function (b) {
-      b.addEventListener('click', function () { ouvrirArticle(items[Number(b.dataset.i)]); });
+    var tout = fil.querySelector('.pc-tout');
+    if (tout) tout.addEventListener('click', function () { choisirSpec(specChoisie); });
+    var epingle = fil.querySelector('.pc-fil-tete .pc-suivre');
+    if (epingle) epingle.addEventListener('click', function () {
+      var code = specChoisie, oui = !suivies.has(code);
+      basculerSuivie(code, oui);
+      annoncer(oui ? nomSpec(secChoisie) + ' : épinglée en tête' : nomSpec(secChoisie) + ' : retirée des favorites');
+      rendreFil();
     });
     fil.querySelectorAll('.pc-carte-fil').forEach(function (b) {
       b.addEventListener('click', function () { var c = document.getElementById(b.dataset.id); if (c) ouvrirCarte(c); });
@@ -1146,12 +1132,6 @@
     var recherche = document.querySelector('.searchbar');
     if (recherche && recherche.parentNode) recherche.parentNode.insertBefore(fil, recherche.nextSibling);
     else { var s = sections()[0]; if (s) s.parentNode.insertBefore(fil, s); }
-    var retour = document.createElement('button');
-    retour.type = 'button';
-    retour.className = 'pc-retour-fil';
-    retour.textContent = '‹ Accueil';
-    retour.addEventListener('click', function () { quitterSpec(); rendreFil(); window.scrollTo(0, 0); peindreOnglets(); });
-    document.body.appendChild(retour);
     // la recherche et les listes du site changent la classe du corps de page : on suit
     new MutationObserver(appliquerMode).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     rendreFil();

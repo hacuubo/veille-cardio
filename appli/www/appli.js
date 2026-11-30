@@ -208,7 +208,7 @@
     '.pc-v-fermer { position: absolute; right: 10px; top: 6px; width: 44px; height: 44px; border: 0; background: none;',
     '  font-size: 28px; line-height: 1; color: var(--text-muted, #898781); }',
     '.pc-v-sur { margin: 0 44px 10px 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.4; }',
-    '.pc-v-cle { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--surface-1, #fcfcfb);',
+    '.pc-v-cle { margin: 14px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--surface-1, #fcfcfb);',
     '  border: 1px solid var(--grid, #e1e0d9); font-size: 14.5px; line-height: 1.45; color: var(--text-primary, #1f1e1b); }',
     '.pc-v-cle span { display: block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;',
     '  color: var(--text-muted, #898781); margin-bottom: 3px; }',
@@ -888,9 +888,9 @@
 
   // ---------- volet de lecture (volet A, retenu le 30/11/2026 après essai du volet B) ----------
   // Toucher un article, où qu'il soit (fil, « Cette semaine », recherche, Favoris, Lus), ouvre
-  // sa fiche dans un volet qui monte du bas, sans quitter l'écran. Ordre de lecture : le
-  // résultat principal, l'accroche, le titre d'origine et sa ligne de repère, le résumé,
-  // « En pratique », puis les parties de la fiche repliées (Question clinique, Méthode,
+  // sa fiche dans un volet qui monte du bas, sans quitter l'écran. Ordre de lecture (décision
+  // du 30/11/2026) : l'accroche, le titre d'origine, la ligne revue · date · type, le résultat
+  // principal, « En pratique », le résumé, puis les parties de la fiche repliées (Question clinique, Méthode,
   // Résultats clés, Limites, Sources), qu'un appui déplie. Le contenu est repris tel quel de
   // la carte du site.
   var PLIE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" '
@@ -993,12 +993,13 @@
       + '<div class="pc-v-poignee" aria-hidden="true"></div>'
       + '<button type="button" class="pc-v-fermer" aria-label="Fermer la fiche">×</button>'
       + '<p class="pc-v-sur" style="color: color-mix(in srgb, ' + coul + ' 72%, #000)">' + echapper(sec ? nomSpec(sec) : '') + '</p>'
-      + (cle && cle.textContent.trim() ? '<div class="pc-v-cle"><span>Résultat principal</span>' + cle.innerHTML + '</div>' : '')
       + '<h2 class="pc-v-titre">' + echapper(avecFr ? fr.textContent : (titre ? titre.textContent : '')) + '</h2>'
       + (titre && avecFr ? '<p class="pc-v-orig-titre">' + echapper(titre.textContent) + '</p>' : '')
       + (sub ? '<p class="pc-v-meta">' + echapper(sub.textContent) + '</p>' : '')
       + '</div>'
-      + '<div class="pc-v-corps">' + resume + pratique
+      + '<div class="pc-v-corps">'
+      + (cle && cle.textContent.trim() ? '<div class="pc-v-cle"><span>Résultat principal</span>' + cle.innerHTML + '</div>' : '')
+      + pratique + resume
       + (plis.length ? '<div class="pc-v-plis">' + plis.map(function (p) {
           return '<details class="pc-v-pli"><summary>' + echapper(p[0]) + PLIE + '</summary><div class="pc-v-partie">' + p[1] + '</div></details>';
         }).join('') + '</div>' : '')
@@ -1048,9 +1049,11 @@
     var fil = document.querySelector('.pc-fil');
     if (!fil) return;
     var annees = anneesChoisies();
-    var cartes = Array.prototype.slice.call(document.querySelectorAll('article.card[data-spec]')).filter(function (c) {
+    // les articles lus quittent l'accueil (décision du 30/11/2026) : ils restent dans l'onglet Lus
+    var toutes = Array.prototype.slice.call(document.querySelectorAll('article.card[data-spec]')).filter(function (c) {
       return annees.indexOf(c.dataset.year) !== -1 && !masquees.has(c.dataset.spec);
     });
+    var cartes = toutes.filter(function (c) { return !c.classList.contains('lu'); });
     var nouveautes = new Set(itemsSemaine().map(function (it) { var c = carteDe(it); return c && c.dataset.spec; }).filter(Boolean));
     if (specChoisie && (masquees.has(specChoisie) || !document.querySelector('section.spec[data-spec="' + specChoisie + '"]'))) specChoisie = null;
 
@@ -1102,7 +1105,9 @@
     var gauche = rang ? rang.scrollLeft : 0;
     fil.innerHTML = '<div class="pc-pastilles" role="group" aria-label="Surspécialités">' + pastilles + '</div>' + tete
       + (liste ? '<div class="pc-fil-liste">' + liste + '</div>'
-        : '<p class="pc-fil-vide">Aucune sortie dans cette surspécialité pour l’année affichée. Les années se choisissent dans Réglages.</p>')
+        : '<p class="pc-fil-vide">' + (toutes.some(function (c) { return !specChoisie || c.dataset.spec === specChoisie; })
+          ? 'Tout est lu ici. Les articles lus sont dans l’onglet Lus.'
+          : 'Aucune sortie dans cette surspécialité pour l’année affichée. Les années se choisissent dans Réglages.') + '</p>')
       + (triees.length > filMax ? '<button type="button" class="pc-plus">Afficher plus</button>' : '');
     fil.querySelector('.pc-pastilles').scrollLeft = gauche;
 

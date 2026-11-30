@@ -92,7 +92,8 @@
     '.pc-cf-spec { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;',
     '  color: color-mix(in srgb, var(--pc-c) 72%, #000); }',
     '.pc-cf-date { font-size: 12px; color: var(--text-muted, #898781); white-space: nowrap; }',
-    '.pc-cf-titre { display: block; font-size: 16px; font-weight: 700; line-height: 1.3; margin-bottom: 4px; }',
+    '.pc-cf-titre { display: block; font-size: 16px; font-weight: 700; line-height: 1.3; margin-bottom: 5px; }',
+    '.pc-cf-fr { display: block; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--text-secondary, #52514e); margin-bottom: 6px; }',
     '.pc-cf-meta { display: block; font-size: 13px; line-height: 1.35; color: var(--text-muted, #898781); }',
     '.pc-plus { display: block; width: 100%; margin: 14px 0 8px; height: 46px; border: 1px solid var(--grid, #e1e0d9);',
     '  border-radius: 14px; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--text-primary, #0b0b0b); }',
@@ -1089,7 +1090,8 @@
         + '" style="--pc-c:' + (sec ? couleurSpec(sec) : '') + '">'
         + '<span class="pc-cf-haut"><span class="pc-cf-spec">' + echapper(sec && !specChoisie ? nomSpec(sec) : '')
         + (c.classList.contains('fav') ? ' ★' : '') + '</span><span class="pc-cf-date">' + dateCourte(c.dataset.paru) + '</span></span>'
-        + '<span class="pc-cf-titre">' + echapper(fr && fr.textContent.trim() ? fr.textContent : (titre ? titre.textContent : '')) + '</span>'
+        + '<span class="pc-cf-titre">' + echapper(titre ? titre.textContent : (fr ? fr.textContent : '')) + '</span>'
+        + (titre && fr && fr.textContent.trim() ? '<span class="pc-cf-fr">' + echapper(fr.textContent) + '</span>' : '')
         + '<span class="pc-cf-meta">' + echapper(meta) + '</span></button>';
     }).join('');
 

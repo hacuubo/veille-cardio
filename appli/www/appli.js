@@ -1271,6 +1271,8 @@
     reprendreAnnees();
     poserOnglets();
     poserFil();
+    // barre de recherche : libellé court, sans la liste d'exemples du site (demande du 04/12/2026)
+    var q = champ(); if (q) q.placeholder = 'Rechercher en français ou en anglais';
     entretenirNotif();
     // arrivée par une notification : on ouvre directement la liste de la semaine,
     // une fois semaine.json lu par le site

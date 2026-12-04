@@ -65,12 +65,13 @@ Cohérente avec `ios/App/App/PrivacyInfo.xcprivacy` et la page de confidentialit
 | Identifiants › ID d'appareil (jeton de notification Firebase) | Fonctionnalités de l'app | Non | Non |
 | Utilisation › Interactions avec le produit (GoatCounter, sans cookie) | Analyses | Non | Non |
 | Coordonnées › Adresse e-mail (seulement si inscription au bulletin) | Fonctionnalités de l'app | Oui | Non |
+| Historique de recherche (termes tapés, comptés par GoatCounter) | Analyses | Non | Non |
 
 Aucune donnée de santé, de localisation, de contact, de navigation hors de l'app, aucun identifiant publicitaire. Pas de suivi : pas de fenêtre « Autoriser le suivi ».
 
 ## Classification par âge
 
-Répondre « Aucun » partout, sauf : **Informations médicales ou sur les traitements : fréquentes** (l'app est faite de résumés d'études cliniques). Pas de contenu généré par les utilisateurs, pas d'accès web non filtré (seuls les sites des revues s'ouvrent, dans Safari).
+Répondre « Aucun » partout, sauf : **Informations médicales ou sur les traitements : fréquentes** (l'app est faite de résumés d'études cliniques) et **Sujets de santé ou de bien-être : oui**. Classification obtenue : **16+** (15+ au Brésil). Pas de contenu généré par les utilisateurs, pas d'accès web non filtré (seuls les sites des revues s'ouvrent, dans Safari).
 
 ## Union européenne (règlement sur les services numériques)
 
@@ -99,3 +100,15 @@ glisse appli.js dans pausecardio.fr), rangées dans `appli/captures/` :
 4. L'onglet « Cette semaine ».
 5. Réglages : apparence, notifications, années, surspécialités.
 6. Thème sombre.
+
+## État de la saisie (04/12/2026)
+
+Fait dans App Store Connect, à la demande de Robin (« coche ce que tu peux à ma place ») :
+fiche de la version 1.0.0 (textes, liens, contact, note, publication manuelle, 6 captures,
+build 25), sous-titre, catégories Médecine / Éducation, droits sur le contenu (oui, droits
+détenus), classification par âge, étiquette de confidentialité publiée (4 données ci-dessus),
+statut UE non-commerçant, prix gratuit, disponibilité 174 pays (sans la Chine continentale).
+
+Reste à Robin : la déclaration « Dispositif médical réglementé » (Conformité de l'app) —
+réponse proposée **Non** (résumés de publications, ni diagnostic ni traitement) — puis l'envoi
+(« Ajouter pour vérification »), seulement sur son feu vert.

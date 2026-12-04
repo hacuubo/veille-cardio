@@ -1,7 +1,8 @@
-# Fiche App Store — Pause Cardio (projet, à valider par Robin)
+# Fiche App Store — Pause Cardio, version 1.0
 
-Textes et réponses à saisir dans App Store Connect pour la version 1.0. Rien n'est encore
-saisi : chaque bloc est à relire, puis je le reporte dans la fiche.
+Textes et réponses saisis dans App Store Connect pour la version 1.0 (démarches lancées le
+04/12/2026 à la demande de Robin, à partir du contenu de la bêta 0.13). Décisions de Robin :
+statut UE **non-commerçant**, disponibilité **tous les pays**.
 
 ## Identité
 
@@ -27,15 +28,16 @@ saisi : chaque bloc est à relire, puis je le reporte dans la fiche.
 > Pause Cardio rassemble chaque semaine les publications qui peuvent changer la pratique en cardiologie : essais randomisés pivots, recommandations des sociétés savantes et grandes méta-analyses. Pas de cohortes anecdotiques : mieux vaut cinq sorties qui comptent que vingt sans intérêt.
 >
 > CHAQUE ARTICLE, EN DEUX MINUTES
-> Une ligne repliée donne le titre d'origine et une accroche en français. Un geste la déplie : question clinique, méthode, résultats chiffrés (rapports de risque, intervalles de confiance, nombre de sujets à traiter), limites, et une rubrique « En pratique » qui dit ce que l'étude change au quotidien. Le lien vers l'article original figure sur chaque fiche.
+> Chaque carte donne le titre d'origine et une accroche en français. Un appui ouvre la fiche : le résultat principal chiffré (rapports de risque, intervalles de confiance, nombre de sujets à traiter), la rubrique « En pratique » qui dit ce que l'étude change au quotidien, le résumé, puis la question clinique, la méthode, les résultats, les limites, les sources et la liste des auteurs. Le lien vers l'article original figure sur chaque fiche.
 >
 > NEUF SURSPÉCIALITÉS
-> Rythmologie, interventionnel et structurel, imagerie cardiaque, insuffisance cardiaque, USIC et réanimation cardiologique, cardiomyopathies et myocardites, prévention, cardiologie du sport, onco-cardiologie. Épinglez celles qui vous concernent : elles passent en tête de liste.
+> Rythmologie, interventionnel et structurel, imagerie cardiaque, insuffisance cardiaque, USIC et réanimation cardiologique, cardiomyopathies et myocardites, prévention, cardiologie du sport, onco-cardiologie. Touchez une surspécialité pour n'afficher que ses articles ; épinglez celles qui vous concernent pour les garder en tête.
 >
 > PENSÉ POUR LE TÉLÉPHONE
 > • L'onglet « Cette semaine » reprend les sorties du dernier bulletin.
 > • Une notification le samedi matin quand les nouvelles fiches paraissent, si vous la demandez.
-> • Favoris et articles lus, gardés sur votre téléphone.
+> • Favoris et articles lus, gardés sur votre téléphone : un article coché « lu » quitte l'accueil et se range dans l'onglet « Lus ».
+> • Thème clair ou sombre, au choix ou selon le réglage de l'iPhone.
 > • Recherche en français ou en anglais, sigles compris (FA/AF, TAVI, CMH/HCM…).
 > • Lecture sans réseau : les fiches restent consultables au bloc, en sous-sol ou en avion.
 > • Pendant les grands congrès de cardiologie, mise à jour quotidienne.
@@ -78,20 +80,22 @@ Statut : **non-commerçant** (appli gratuite, sans publicité ni vente). À conf
 
 > Pause Cardio is a free weekly digest of the most important cardiology publications (pivotal randomized trials, society guidelines, major meta-analyses), written in French for healthcare professionals. Content is updated every Saturday, daily during major cardiology congresses.
 >
-> The app is more than its website: native tab bar (Home, Favorites, Read, This week, Settings), pinned subspecialties, offline reading (the latest content is stored on the device and shown with a "Hors connexion" banner when there is no network), and opt-in push notifications for the weekly release.
+> The app is more than its website: native tab bar (Home, Favorites, This week, Read, Settings), a reading sheet for each article, subspecialty filters and pinning, light/dark theme setting, author lists retrieved from PubMed, offline reading (the latest content is stored on the device and shown with a "Hors connexion" banner when there is no network), and opt-in push notifications for the weekly release.
 >
 > No account, no login, no in-app purchase, no advertising, no tracking. No health data is collected: the app publishes literature summaries and provides no medical service.
 >
-> To test: open Settings (Réglages) › Notifications to enable the weekly notification; turn on Airplane mode after a first launch to see offline reading; tap a pin next to a subspecialty title to move it to the top; open "Cette semaine" to see the latest weekly list. A medical disclaimer is shown on first launch and stays available in Settings › Avertissement.
+> To test: open Settings (Réglages) › Notifications to enable the weekly notification; turn on Airplane mode after a first launch to see offline reading; on the home screen, tap a subspecialty bubble to filter the list, then the pin next to its title to move it first; tap any article to open its reading sheet; open "Cette semaine" to see the latest weekly list. A medical disclaimer is shown on first launch and stays available in Settings › Avertissement.
 >
 > Contact: contact@pausecardio.fr
 
 ## Captures d'écran (format iPhone 6,9 pouces, 1320 × 2868)
 
-1. Accueil : les surspécialités, une épinglée en tête.
-2. Une fiche dépliée : résumé, résultat principal, « En pratique ».
-3. L'onglet « Cette semaine ».
-4. Réglages : notifications, années, surspécialités favorites.
-5. Lecture sans réseau, avec le bandeau « Hors connexion ».
+Fabriquées par `node appli/outils/captures.mjs` (navigateur sans fenêtre sur le banc d'essai qui
+glisse appli.js dans pausecardio.fr), rangées dans `appli/captures/` :
 
-Je peux les produire automatiquement à partir de la vraie appli, sur un iPhone simulé dans la fabrication GitHub.
+1. Accueil : pastilles des surspécialités (une épinglée en tête) et dernières parutions.
+2. Une surspécialité cochée : seulement ses articles.
+3. Une fiche : résultat principal, « En pratique », résumé.
+4. L'onglet « Cette semaine ».
+5. Réglages : apparence, notifications, années, surspécialités.
+6. Thème sombre.

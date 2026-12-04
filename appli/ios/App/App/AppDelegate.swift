@@ -63,7 +63,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 //  3. permettre de tirer la page vers le bas pour la recharger ;
 //  4. dire à la page si les notifications sont configurées dans cette version ;
 //  5. la lecture sans réseau : une copie du site est gardée sur le téléphone à chaque
-//     ouverture réussie, et affichée à la place de la page « pas de connexion ».
+//     ouverture réussie, et affichée à la place de la page « pas de connexion » ;
+//  6. le thème clair ou sombre choisi dans Réglages › Apparence.
 
 class PauseCardioViewController: CAPBridgeViewController {
 
@@ -115,6 +116,14 @@ class PauseCardioViewController: CAPBridgeViewController {
             controleur.addUserScript(WKUserScript(source: restaurer, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
         controleur.add(SauvegardeLecteur(), name: "pcSauvegarde")
+
+        // Thème choisi dans Réglages › Apparence (automatique, clair, sombre) : imposé à toute
+        // la vue, ce qui bascule aussi le thème du site (prefers-color-scheme) sans le modifier.
+        let theme = UserDefaults.standard.string(forKey: "pcTheme") ?? "auto"
+        controleur.addUserScript(WKUserScript(source: "window.__pcTheme = \"\(theme == "clair" || theme == "sombre" ? theme : "auto")\";",
+                                              injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        controleur.add(ChoixTheme(ecran: self), name: "pcTheme")
+        appliquerTheme()
 
         if let url = Bundle.main.url(forResource: "appli", withExtension: "js", subdirectory: "public"),
            let source = try? String(contentsOf: url, encoding: .utf8) {
@@ -229,7 +238,23 @@ class PauseCardioViewController: CAPBridgeViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        appliquerTheme()
         appliquerHaut()
+    }
+
+    // MARK: Thème
+
+    func appliquerTheme() {
+        let style: UIUserInterfaceStyle
+        switch UserDefaults.standard.string(forKey: "pcTheme") {
+        case "clair": style = .light
+        case "sombre": style = .dark
+        default: style = .unspecified
+        }
+        overrideUserInterfaceStyle = style
+        bridge?.webView?.overrideUserInterfaceStyle = style
+        view.window?.overrideUserInterfaceStyle = style
+        setNeedsStatusBarAppearanceUpdate()
     }
 
     // Hauteur de la zone de l'heure et de la batterie, mesurée par iOS (59 points sur un
@@ -257,6 +282,23 @@ class PauseCardioViewController: CAPBridgeViewController {
         // sur la copie hors ligne, « recharger » veut dire : retenter le vrai site
         if copieAffichee { _ = bridge?.webView?.load(URLRequest(url: serveur)) } else { bridge?.webView?.reload() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { sender.endRefreshing() }
+    }
+}
+
+// MARK: - Choix du thème
+//
+// Reçoit d'appli.js le thème choisi dans Réglages › Apparence (« auto », « clair », « sombre »),
+// le garde dans les réglages de l'application et l'applique aussitôt.
+final class ChoixTheme: NSObject, WKScriptMessageHandler {
+    private weak var ecran: PauseCardioViewController?
+    init(ecran: PauseCardioViewController) { self.ecran = ecran }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame,
+              message.frameInfo.securityOrigin.host == "pausecardio.fr",
+              let choix = message.body as? String, ["auto", "clair", "sombre"].contains(choix) else { return }
+        UserDefaults.standard.set(choix, forKey: "pcTheme")
+        DispatchQueue.main.async { self.ecran?.appliquerTheme() }
     }
 }
 

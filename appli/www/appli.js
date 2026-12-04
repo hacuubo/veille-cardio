@@ -36,6 +36,8 @@
   var ONGLETS = 54;   // hauteur de la barre d'onglets, en pixels
 
   var css = [
+    'html.pc-appli { --pc-mix: #000; }',
+    '@media (prefers-color-scheme: dark) { html.pc-appli { --pc-mix: #fff; } }',
     'html.pc-appli {',
     '  --pc-haut: max(env(safe-area-inset-top, 0px), var(--pc-haut-natif, 0px));',
     '  --pc-bas: max(env(safe-area-inset-bottom, 0px), var(--pc-bas-natif, 0px));',
@@ -71,12 +73,12 @@
     '.pc-pastille-spec.pc-vive .pc-anneau { border-color: var(--pc-c); }',
     '.pc-pastille-spec .pc-coeur { flex: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center;',
     '  background: color-mix(in srgb, var(--pc-c) 15%, transparent); font-size: 17px; font-weight: 800;',
-    '  color: color-mix(in srgb, var(--pc-c) 72%, #000); }',
+    '  color: color-mix(in srgb, var(--pc-c) 72%, var(--pc-mix, #000)); }',
     '.pc-pastille-spec .pc-nom { font-size: 11.5px; font-weight: 600; white-space: nowrap; }',
     /* pastille cochée : la liste dessous ne montre plus que cette surspécialité */
     '.pc-pastille-spec.pc-choisie .pc-anneau { border-color: var(--pc-c); }',
     '.pc-pastille-spec.pc-choisie .pc-coeur { background: var(--pc-c); color: #fff; }',
-    '.pc-pastille-spec.pc-choisie .pc-nom { font-weight: 800; color: color-mix(in srgb, var(--pc-c) 72%, #000); }',
+    '.pc-pastille-spec.pc-choisie .pc-nom { font-weight: 800; color: color-mix(in srgb, var(--pc-c) 72%, var(--pc-mix, #000)); }',
     '.pc-fil-tete { display: flex; align-items: center; gap: 6px; min-height: 36px; margin: 0 2px 8px; }',
     '.pc-fil-tete .pc-fil-titre { margin: 0; flex: 1; min-width: 0; }',
     '.pc-fil-tete .pc-suivre { margin: 0; }',
@@ -90,7 +92,7 @@
     '.pc-carte-fil.pc-lu { opacity: .55; }',
     '.pc-cf-haut { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }',
     '.pc-cf-spec { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;',
-    '  color: color-mix(in srgb, var(--pc-c) 72%, #000); }',
+    '  color: color-mix(in srgb, var(--pc-c) 72%, var(--pc-mix, #000)); }',
     '.pc-cf-date { font-size: 12px; color: var(--text-muted, #898781); white-space: nowrap; }',
     '.pc-cf-titre { display: block; font-size: 16px; font-weight: 700; line-height: 1.3; margin-bottom: 5px; }',
     '.pc-cf-fr { display: block; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--text-secondary, #52514e); margin-bottom: 6px; }',
@@ -201,7 +203,15 @@
     '  background: var(--page, #f9f9f7); border-radius: 22px 22px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.16);',
     '  transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); overflow: hidden; }',
     '.pc-volet.ouvert .pc-volet-feuille { transform: translateY(0); }',
-    '.pc-volet-feuille.pc-reco { background: #fbf4f3; }',
+    '.pc-volet-feuille.pc-reco { background: color-mix(in srgb, var(--brand, #d03b3b) 5%, var(--page, #f9f9f7)); }',
+    /* choix du thème (Réglages › Apparence) */
+    '.pc-segments { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--wash, #efeee8); }',
+    '.pc-segments button { flex: 1; height: 36px; border: 0; border-radius: 9px; background: none; font: inherit;',
+    '  font-size: 14px; font-weight: 600; color: var(--text-secondary, #52514e); }',
+    '.pc-segments button[aria-pressed="true"] { background: var(--surface-1, #fff); color: var(--text-primary, #0b0b0b);',
+    '  box-shadow: 0 1px 3px rgba(0,0,0,.14); }',
+    '.pc-v-auteurs { font-size: 15px !important; line-height: 1.5 !important; }',
+    '.pc-v-auteurs-n { display: block; font-size: 12.5px; color: var(--text-muted, #898781); margin-bottom: 4px; }',
     '.pc-volet-defile { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;',
     '  padding-bottom: calc(76px + var(--pc-bas)); }',
     '.pc-v-tete { position: relative; padding: 8px 22px 12px; }',
@@ -534,6 +544,10 @@
     voile.innerHTML =
       '<div class="pc-feuille" role="dialog" aria-modal="true" aria-label="Réglages">'
       + '<div class="pc-feuille-h"><h2>Réglages</h2><button type="button" class="pc-fermer">Terminé</button></div>'
+      + '<div class="pc-bloc"><h3>Apparence</h3><div class="pc-segments" role="group" aria-label="Thème">'
+      + '<button type="button" data-theme="auto">Automatique</button><button type="button" data-theme="clair">Clair</button>'
+      + '<button type="button" data-theme="sombre">Sombre</button></div>'
+      + '<p class="pc-note">« Automatique » suit le réglage de l’iPhone (clair le jour, sombre le soir si vous l’avez choisi).</p></div>'
       + '<div class="pc-bloc"><h3>Notifications</h3><div class="pc-carte">'
       + '<label class="pc-ligne"><span class="pc-txt">Nouvelles sorties<small>Une notification le samedi matin, quand paraissent les sorties de la semaine.</small></span>'
       + '<span class="pc-inter"><input type="checkbox" role="switch" class="pc-notif"><span></span></span></label>'
@@ -578,6 +592,11 @@
       });
     });
 
+    voile.querySelectorAll('.pc-segments button').forEach(function (b) {
+      b.addEventListener('click', function () { choisirTheme(b.dataset.theme); peindreTheme(); });
+    });
+    peindreTheme();
+
     var inter = voile.querySelector('.pc-notif'), etat = voile.querySelector('.pc-notif-etat');
     function dire(t) { etat.textContent = t; }
     function peindreNotif() {
@@ -606,6 +625,19 @@
     voile.pcPeindre = peindreNotif;
     return voile;
   }
+  // Thème : c'est l'application (code natif) qui impose clair ou sombre à toute la page,
+  // ce qui bascule le thème du site sans le modifier. Le choix est gardé par l'application.
+  var themeChoisi = window.__pcTheme || 'auto';
+  function choisirTheme(t) {
+    themeChoisi = t;
+    try { window.webkit.messageHandlers.pcTheme.postMessage(t); } catch (e) {}
+  }
+  function peindreTheme() {
+    document.querySelectorAll('.pc-segments button[data-theme]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.theme === themeChoisi ? 'true' : 'false');
+    });
+  }
+
   function ouvrirReglages() {
     fermerSemaine();
     if (!feuille) feuille = batirReglages();
@@ -892,7 +924,7 @@
   // sa fiche dans un volet qui monte du bas, sans quitter l'écran. Ordre de lecture (décision
   // du 30/11/2026) : l'accroche, le titre d'origine, la ligne revue · date · type, le résultat
   // principal, « En pratique », le résumé, puis les parties de la fiche repliées (Question clinique, Méthode,
-  // Résultats clés, Limites, Sources), qu'un appui déplie. Le contenu est repris tel quel de
+  // Résultats clés, Limites, Sources, Auteurs), qu'un appui déplie. Le contenu est repris tel quel de
   // la carte du site.
   var PLIE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" '
     + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -971,7 +1003,7 @@
     var pratique = '';
     if (verdict) {
       var v = verdict.cloneNode(true); var b = v.querySelector('b'); if (b) b.remove();
-      pratique = '<section class="pc-v-partie"><h3 style="color: color-mix(in srgb, ' + coul + ' 72%, #000)">En pratique</h3><p>'
+      pratique = '<section class="pc-v-partie"><h3 style="color: color-mix(in srgb, ' + coul + ' 72%, var(--pc-mix, #000))">En pratique</h3><p>'
         + v.innerHTML.replace(/^\s*:?\s*/, '') + '</p></section>';
     }
     var plis = [];   // [titre, html]
@@ -988,12 +1020,13 @@
     if (liens.length) plis.push(['Sources', '<ul>' + liens.map(function (a) {
       return '<li><a href="' + echapper(a.href) + '" target="_blank" rel="noopener">' + echapper(a.textContent.replace(/\s*↗\s*$/, '')) + '</a></li>';
     }).join('') + '</ul>']);
+    plis.push(['Auteurs', '<p class="pc-v-auteurs" data-carte="' + echapper(carte.id) + '">Chargement de la liste…</p>']);
 
     var avecFr = fr && fr.textContent.trim();
     var html = '<div class="pc-v-tete">'
       + '<div class="pc-v-poignee" aria-hidden="true"></div>'
       + '<button type="button" class="pc-v-fermer" aria-label="Fermer la fiche">×</button>'
-      + '<p class="pc-v-sur" style="color: color-mix(in srgb, ' + coul + ' 72%, #000)">' + echapper(sec ? nomSpec(sec) : '') + '</p>'
+      + '<p class="pc-v-sur" style="color: color-mix(in srgb, ' + coul + ' 72%, var(--pc-mix, #000))">' + echapper(sec ? nomSpec(sec) : '') + '</p>'
       + '<h2 class="pc-v-titre">' + echapper(avecFr ? fr.textContent : (titre ? titre.textContent : '')) + '</h2>'
       + (titre && avecFr ? '<p class="pc-v-orig-titre">' + echapper(titre.textContent) + '</p>' : '')
       + (sub ? '<p class="pc-v-meta">' + echapper(sub.textContent) + '</p>' : '')
@@ -1011,6 +1044,9 @@
     defile.innerHTML = html;
     try { defile.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { defile.scrollTop = 0; }
     defile.onscroll = null;
+    defile.querySelectorAll('.pc-v-pli').forEach(function (d) {
+      d.addEventListener('toggle', function () { var p = d.querySelector('.pc-v-auteurs'); if (d.open && p) remplirAuteurs(p, carte); });
+    });
     volet.querySelector('.pc-volet-feuille').classList.toggle('pc-reco', reco);
     defile.querySelector('.pc-v-fermer').addEventListener('click', fermerVolet);
     var orig = volet.querySelector('.pc-v-orig');
@@ -1022,6 +1058,71 @@
     racine.classList.add('pc-volet-ouvert');
     requestAnimationFrame(function () { volet.classList.add('ouvert'); });
     compter('fiche/' + carte.id, titre ? titre.textContent : carte.id);
+  }
+
+  // ---------- auteurs de l'article (PubMed) ----------
+  // Les cartes du site ne portent pas les auteurs : l'appli va les chercher dans PubMed
+  // (service public de la bibliothèque de médecine américaine), seulement quand le lecteur
+  // déplie « Auteurs », puis les garde sur le téléphone. L'article est retrouvé par son
+  // numéro PubMed, sinon par son DOI, sinon par son titre exact.
+  var EUTILS = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/';
+  function memoireAuteurs() { try { return JSON.parse(lire('pc-appli-auteurs') || '{}'); } catch (e) { return {}; } }
+  function pubmed(chemin) {
+    return fetch(EUTILS + chemin + '&retmode=json&tool=pausecardio').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function trouverPmid(carte) {
+    var hrefs = Array.prototype.map.call(carte.querySelectorAll('a[href]'), function (a) { try { return decodeURIComponent(a.href); } catch (e) { return a.href; } });
+    for (var i = 0; i < hrefs.length; i++) { var m = hrefs[i].match(/pubmed\.ncbi\.nlm\.nih\.gov\/(\d+)/); if (m) return Promise.resolve(m[1]); }
+    var doi = null;
+    for (var j = 0; j < hrefs.length && !doi; j++) { var d = hrefs[j].match(/\b(10\.\d{4,9}\/[^\s?#&]+)/); if (d) doi = d[1].replace(/[.)]+$/, ''); }
+    var titre = carte.querySelector('.art-title');
+    var tout = hrefs.join(' ');
+    var essais = [];
+    if (doi) essais.push(encodeURIComponent(doi) + '%5Bdoi%5D');
+    // The Lancet : identifiant « PII » dans l'adresse
+    var pii = tout.match(/PII(S[0-9X]{4}-[0-9X]{4}\(\d{2}\)[0-9X-]+)/i);
+    if (pii) essais.push(encodeURIComponent(pii[1]) + '%5Baid%5D');
+    // revues d'Oxford (EHJ, Europace…) : volume et première page
+    var oup = tout.match(/academic\.oup\.com\/(eurheartj|europace|eurjpc|ejcts|ehjcvp|ehjqcco|ehjci)\/article\/(\d+)\/[^/]+\/(\w+)/);
+    var REVUES = { eurheartj: 'Eur Heart J', europace: 'Europace', eurjpc: 'Eur J Prev Cardiol', ejcts: 'Eur J Cardiothorac Surg',
+      ehjcvp: 'Eur Heart J Cardiovasc Pharmacother', ehjqcco: 'Eur Heart J Qual Care Clin Outcomes', ehjci: 'Eur Heart J Cardiovasc Imaging' };
+    if (oup) essais.push(encodeURIComponent('"' + REVUES[oup[1]] + '"[ta] AND ' + oup[2] + '[vi] AND ' + oup[3] + '[pg]'));
+    // en dernier recours, les mots du titre (accepté seulement si un seul article répond)
+    if (titre) essais.push(encodeURIComponent(titre.textContent.replace(/[()[\]{}:;"“”«»\/,.?!]+/g, ' ').replace(/\s+/g, ' ').trim()) + '%5Bti%5D');
+    return essais.reduce(function (p, terme) {
+      return p.then(function (trouve) {
+        if (trouve) return trouve;
+        return pubmed('esearch.fcgi?db=pubmed&term=' + terme).then(function (j) {
+          var ids = (j.esearchresult && j.esearchresult.idlist) || [];
+          return ids.length === 1 ? ids[0] : null;
+        });
+      });
+    }, Promise.resolve(null));
+  }
+  function ecrireAuteurs(p, liste) {
+    if (!liste || !liste.length) { p.textContent = 'Auteurs introuvables dans PubMed : voir l’article original.'; return; }
+    var personnes = liste.filter(function (a) { return a.t !== 'C'; }).length;
+    p.innerHTML = (personnes > 1 ? '<span class="pc-v-auteurs-n">' + personnes + ' auteurs</span>' : '')
+      + echapper(liste.map(function (a) { return a.n; }).join(', ')) + '.';
+  }
+  function remplirAuteurs(p, carte) {
+    if (p.dataset.fait) return;
+    p.dataset.fait = '1';
+    var memo = memoireAuteurs();
+    if (memo[carte.id]) { ecrireAuteurs(p, memo[carte.id]); return; }
+    trouverPmid(carte).then(function (pmid) {
+      if (!pmid) return null;
+      return pubmed('esummary.fcgi?db=pubmed&id=' + pmid).then(function (j) {
+        var r = j.result && j.result[pmid];
+        return ((r && r.authors) || []).map(function (a) { return { n: a.name, t: a.authtype === 'CollectiveName' ? 'C' : 'A' }; });
+      });
+    }).then(function (liste) {
+      ecrireAuteurs(p, liste);
+      if (liste && liste.length) { var m = memoireAuteurs(); m[carte.id] = liste; garder('pc-appli-auteurs', JSON.stringify(m)); }
+    }).catch(function () {
+      delete p.dataset.fait;
+      p.textContent = 'Liste des auteurs indisponible pour le moment (réseau ?). Repliez puis dépliez pour réessayer.';
+    });
   }
 
   function fermerVolet() {
@@ -1096,7 +1197,7 @@
     }).join('');
 
     var tete = secChoisie
-      ? '<div class="pc-fil-tete"><h2 class="pc-fil-titre" style="color: color-mix(in srgb, ' + couleurSpec(secChoisie) + ' 72%, #000)">'
+      ? '<div class="pc-fil-tete"><h2 class="pc-fil-titre" style="color: color-mix(in srgb, ' + couleurSpec(secChoisie) + ' 72%, var(--pc-mix, #000))">'
         + echapper(nomSpec(secChoisie)) + '</h2>'
         + '<button type="button" class="pc-suivre" aria-pressed="' + suivies.has(specChoisie) + '" aria-label="'
         + echapper((suivies.has(specChoisie) ? 'Retirer des favorites : ' : 'Épingler en tête : ') + nomSpec(secChoisie)) + '">' + EPINGLE + '</button>'

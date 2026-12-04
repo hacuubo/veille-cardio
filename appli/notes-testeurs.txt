@@ -1,1 +1,3 @@
+Nouveau dans cette version : choix du thème clair ou sombre (Réglages › Apparence), et la liste des auteurs en bas de chaque fiche (touchez « Auteurs »).
+
 Merci de tester ! Parcourez l'accueil et touchez les pastilles des surspécialités, ouvrez quelques fiches, essayez les favoris (étoile), la coche « lu » et l'onglet « Cette semaine ». Dites-nous ce qui vous plaît, ce qui vous gêne ou ce qui ne marche pas.

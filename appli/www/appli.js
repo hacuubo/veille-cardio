@@ -1292,6 +1292,8 @@
     // feuille, la recherche, la liste Favoris ou Lus, la surspécialité cochée. Renvoie vrai
     // si quelque chose a été refermé ; sinon Android revient en arrière ou quitte l'appli.
     window.__pcRetour = function () {
+      // l'avertissement de première ouverture se ferme seulement par « J'ai compris »
+      if (document.querySelector('.pc-accueil')) return true;
       if (volet && !volet.hidden) { fermerVolet(); return true; }
       if (reglagesOuverts()) { fermerReglages(); return true; }
       if (semaineOuverte()) { fermerSemaine(); return true; }

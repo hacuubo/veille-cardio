@@ -1,0 +1,104 @@
+# Application Android Pause Cardio — bêta
+#
+# Fabrique l'application Android sur une machine Linux de GitHub, à partir du dossier appli/
+# de la branche appli-beta (même coquille Capacitor et même appli.js que l'iPhone).
+#
+# Garde-fous :
+#  - ne tourne QUE sur la branche appli-beta : rien ne part depuis main ;
+#  - ne touche ni au site, ni au bulletin, ni à la routine, et n'envoie aucun courriel ;
+#  - n'envoie rien à Google : l'application fabriquée est déposée dans l'onglet Actions
+#    (« artefact »), d'où on la télécharge pour l'installer ou la charger dans la Play Console.
+#
+# Secrets facultatifs (Settings → Secrets and variables → Actions) :
+#  FIREBASE_ANDROID_JSON     contenu de google-services.json (appli Android du projet Firebase
+#                            pause-cardio) ; sans lui, les notifications restent en sommeil
+#  ANDROID_KEYSTORE_B64      clé de signature Play (fichier .p12 encodé en base64)
+#  ANDROID_KEYSTORE_MDP      son mot de passe
+#  ANDROID_CLE_ALIAS         nom de la clé dans le fichier
+# Sans clé de signature, seule une version d'essai (APK « debug ») est fabriquée.
+name: Appli Android (bêta)
+
+on:
+  push:
+    branches: [appli-beta]
+    paths:
+      - 'appli/android/**'
+      - 'appli/www/**'
+      - 'appli/package.json'
+      - 'appli/package-lock.json'
+      - 'appli/capacitor.config.json'
+      - '.github/workflows/appli-android.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appli-android
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: appli
+    env:
+      FIREBASE_ANDROID_JSON: ${{ secrets.FIREBASE_ANDROID_JSON }}
+      ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+      ANDROID_KEYSTORE_MDP: ${{ secrets.ANDROID_KEYSTORE_MDP }}
+      ANDROID_CLE_ALIAS: ${{ secrets.ANDROID_CLE_ALIAS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Préparer le projet
+        run: |
+          npm ci
+          npx cap sync android
+          chmod +x android/gradlew
+
+      - name: Réglages Firebase (notifications)
+        if: env.FIREBASE_ANDROID_JSON != ''
+        run: |
+          printf '%s\n' "$FIREBASE_ANDROID_JSON" > android/app/google-services.json
+          echo "::notice::Notifications : réglages Firebase ajoutés à l'application."
+
+      - name: Fabriquer l'application
+        working-directory: appli/android
+        run: |
+          VERSION=$(tr -d ' \r\n' < version.txt)
+          PROPS="-PpcVersionCode=${{ github.run_number }} -PpcVersionName=$VERSION"
+          if [ -n "$ANDROID_KEYSTORE_B64" ] && [ -n "$ANDROID_KEYSTORE_MDP" ] && [ -n "$ANDROID_CLE_ALIAS" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/cle.p12"
+            ./gradlew --no-daemon $PROPS \
+              -Pandroid.injected.signing.store.file="$RUNNER_TEMP/cle.p12" \
+              -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_MDP" \
+              -Pandroid.injected.signing.key.alias="$ANDROID_CLE_ALIAS" \
+              -Pandroid.injected.signing.key.password="$ANDROID_KEYSTORE_MDP" \
+              assembleRelease bundleRelease
+            rm -f "$RUNNER_TEMP/cle.p12"
+            mkdir -p "$RUNNER_TEMP/sortie"
+            cp app/build/outputs/apk/release/*.apk "$RUNNER_TEMP/sortie/PauseCardio-$VERSION-${{ github.run_number }}.apk"
+            cp app/build/outputs/bundle/release/*.aab "$RUNNER_TEMP/sortie/PauseCardio-$VERSION-${{ github.run_number }}.aab"
+            echo "::notice::Version $VERSION (${{ github.run_number }}) signée : APK à installer et AAB pour la Play Console, dans les artefacts."
+          else
+            ./gradlew --no-daemon $PROPS assembleDebug
+            mkdir -p "$RUNNER_TEMP/sortie"
+            cp app/build/outputs/apk/debug/*.apk "$RUNNER_TEMP/sortie/PauseCardio-$VERSION-${{ github.run_number }}-essai.apk"
+            echo "::notice::Version d'essai $VERSION (${{ github.run_number }}) : APK dans les artefacts (pas de clé de signature Play)."
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pause-cardio-android-${{ github.run_number }}
+          path: ${{ runner.temp }}/sortie/
+          retention-days: 30

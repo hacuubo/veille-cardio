@@ -153,6 +153,7 @@ async function principal() {
         notification: { title: m.titre, body: m.corps },
         data: { lien: m.lien },
         apns: { payload: { aps: { sound: 'default' } } },
+        android: { priority: 'high', notification: { sound: 'default' } },
       },
     }),
   });

@@ -8,5 +8,9 @@
   },
   "ios": {
     "contentInset": "never"
+  },
+  "android": {
+    "adjustMarginsForEdgeToEdge": "disable",
+    "allowMixedContent": false
   }
 }

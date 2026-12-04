@@ -27,6 +27,7 @@ on:
       - '!appli/outils/**'
       - '!appli/**/*.md'
       - '!appli/certificats/**'
+      - '!appli/android/**'
       - '!appli/testeurs/**'
       - '!appli/notes-testeurs.txt'
       - '.github/workflows/appli-ios.yml'

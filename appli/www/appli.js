@@ -1,5 +1,5 @@
 /*
- * Réglages propres à l'application iPhone Pause Cardio (bêta).
+ * Réglages propres aux applications Pause Cardio (iPhone et Android).
  *
  * Ce fichier n'existe QUE dans l'application : il est glissé dans la page par le code natif
  * (ios/App/App/AppDelegate.swift, classe PauseCardioViewController) au moment où l'application
@@ -29,7 +29,10 @@
   window.__pcAppli = true;
 
   var racine = document.documentElement;
-  racine.classList.add('pc-appli', 'pc-appli-ios');
+  // iPhone ou Android : le code natif de chaque appli se présente (window.__pcPlateforme)
+  var ANDROID = window.__pcPlateforme === 'android';
+  var TELEPHONE = ANDROID ? 'du téléphone' : 'de l’iPhone';
+  racine.classList.add('pc-appli', ANDROID ? 'pc-appli-android' : 'pc-appli-ios');
   if (window.__pcHautNatif) racine.style.setProperty('--pc-haut-natif', window.__pcHautNatif + 'px');
   if (window.__pcBasNatif) racine.style.setProperty('--pc-bas-natif', window.__pcBasNatif + 'px');
 
@@ -317,16 +320,25 @@
   var CLES_GARDEES = ['pc-favoris', 'pc-lus', 'pc-ouverts', 'pc-appli-suivies', 'pc-appli-masquees',
     'pc-appli-annees', 'pc-appli-notif', 'pc-appli-avertissement', 'pc-appli-semaine'];
   var derniereCopie = null;
+  function canalNatif(nom) {
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers[nom]) return true;
+    return !!(window.PcNatif && window.PcNatif.postMessage);
+  }
+  function natif(nom, valeur) {
+    try {
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers[nom]) { window.webkit.messageHandlers[nom].postMessage(valeur); return; }
+      if (window.PcNatif && window.PcNatif.postMessage) window.PcNatif.postMessage(JSON.stringify({ type: nom, valeur: valeur }));
+    } catch (e) {}
+  }
   function sauvegarder() {
     if (location.hostname !== 'pausecardio.fr') return;
-    var canal = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pcSauvegarde;
-    if (!canal) return;
+    if (!canalNatif('pcSauvegarde')) return;
     var copie = {};
     CLES_GARDEES.forEach(function (k) { var v = lire(k); if (v !== null) copie[k] = v; });
     var texte = JSON.stringify(copie);
     if (texte === derniereCopie) return;
     derniereCopie = texte;
-    try { canal.postMessage(copie); } catch (e) {}
+    natif('pcSauvegarde', copie);
   }
   setInterval(sauvegarder, 4000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') sauvegarder(); });
@@ -547,7 +559,8 @@
       + '<div class="pc-bloc"><h3>Apparence</h3><div class="pc-segments" role="group" aria-label="Thème">'
       + '<button type="button" data-theme="auto">Automatique</button><button type="button" data-theme="clair">Clair</button>'
       + '<button type="button" data-theme="sombre">Sombre</button></div>'
-      + '<p class="pc-note">« Automatique » suit le réglage de l’iPhone (clair le jour, sombre le soir si vous l’avez choisi).</p></div>'
+      + '<p class="pc-note">« Automatique » suit le réglage ' + TELEPHONE + ' (clair le jour, sombre le soir si vous l’avez choisi).'
+      + (ANDROID ? ' Changer de thème recharge la page.' : '') + '</p></div>'
       + '<div class="pc-bloc"><h3>Notifications</h3><div class="pc-carte">'
       + '<label class="pc-ligne"><span class="pc-txt">Nouvelles sorties<small>Une notification le samedi matin, quand paraissent les sorties de la semaine.</small></span>'
       + '<span class="pc-inter"><input type="checkbox" role="switch" class="pc-notif"><span></span></span></label>'
@@ -615,7 +628,8 @@
         activerNotif().then(function (r) {
           inter.disabled = false;
           if (r === 'ok') { inter.checked = true; dire('Activées sur ce téléphone.'); }
-          else if (r === 'refus') { inter.checked = false; dire('L’iPhone refuse les notifications pour Pause Cardio : ouvrez Réglages › Notifications › Pause Cardio pour les autoriser.'); }
+          else if (r === 'refus') { inter.checked = false; dire(ANDROID ? 'Le téléphone refuse les notifications pour Pause Cardio : ouvrez Paramètres › Applications › Pause Cardio › Notifications pour les autoriser.'
+            : 'L’iPhone refuse les notifications pour Pause Cardio : ouvrez Réglages › Notifications › Pause Cardio pour les autoriser.'); }
           else { inter.checked = false; dire('L’activation n’a pas abouti. Réessayez dans un instant.'); }
         });
       } else {
@@ -630,7 +644,7 @@
   var themeChoisi = window.__pcTheme || 'auto';
   function choisirTheme(t) {
     themeChoisi = t;
-    try { window.webkit.messageHandlers.pcTheme.postMessage(t); } catch (e) {}
+    natif('pcTheme', t);
   }
   function peindreTheme() {
     document.querySelectorAll('.pc-segments button[data-theme]').forEach(function (b) {
@@ -1274,6 +1288,19 @@
     // barre de recherche : libellé court, sans la liste d'exemples du site (demande du 04/12/2026)
     var q = champ(); if (q) q.placeholder = 'Rechercher en français ou en anglais';
     entretenirNotif();
+    // Bouton retour d'Android (appelé par le code natif) : referme d'abord la fiche, une
+    // feuille, la recherche, la liste Favoris ou Lus, la surspécialité cochée. Renvoie vrai
+    // si quelque chose a été refermé ; sinon Android revient en arrière ou quitte l'appli.
+    window.__pcRetour = function () {
+      if (volet && !volet.hidden) { fermerVolet(); return true; }
+      if (reglagesOuverts()) { fermerReglages(); return true; }
+      if (semaineOuverte()) { fermerSemaine(); return true; }
+      var q = champ();
+      if (q && q.value) { effacerRecherche(); return true; }
+      if (puceActive('fav') || puceActive('lus')) { choisir('accueil'); return true; }
+      if (specChoisie) { choisirSpec(specChoisie); return true; }
+      return false;
+    };
     // arrivée par une notification : on ouvre directement la liste de la semaine,
     // une fois semaine.json lu par le site
     if (location.hash === '#cette-semaine') {

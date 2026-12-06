@@ -26,6 +26,12 @@
   </url>
   <!--FICHES:DEBUT-->
   <url>
+    <loc>https://pausecardio.fr/fiche/effect-of-long-term-exercise-on-arrhythmia-burden-in-patients-wi/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://pausecardio.fr/fiche/low-voltage-area-ablation-for-persistent-atrial-fibrillation-the/</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
@@ -244,6 +250,12 @@
   </url>
   <url>
     <loc>https://pausecardio.fr/fiche/pulsed-field-or-cryoballoon-ablation-for-paroxysmal-atrial-fibri/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://pausecardio.fr/fiche/empagliflozin-after-aortic-valve-replacement-the-empavr-randomiz/</loc>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

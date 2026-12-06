@@ -236,7 +236,9 @@
     "lipidloweringstrategiesintheeraofearlyatherosclerosisdetection2026accscientificstatementareportoftheamericancollegeofcardiology",
     "transcatheteredgetoedgerepairforsevereisolatedtricuspidregurgitationafterextendedfollowupthetrifrrandomizedclinicaltrial",
     "genesilencertherapyintransthyretinamyloidcardiomyopathyametaanalysisofoutcomestrials",
-    "bloodpressureloweringtreatmentacrossthecardiovascularriskspectrum"
+    "bloodpressureloweringtreatmentacrossthecardiovascularriskspectrum",
+    "effectoflongtermexerciseonarrhythmiaburdeninpatientswithnonpermanentatrialfibrillationnexafrandomisedcontrolledtrial",
+    "empagliflozinafteraorticvalvereplacementtheempavrrandomizedclinicaltrial"
   ],
   "bulletins": [
     {
@@ -358,12 +360,17 @@
       "fichier": "bulletin-2026-11-28.pdf",
       "nb": 3,
       "crit": 1
+    },
+    {
+      "date": "2026-12-05",
+      "fichier": "bulletin-2026-12-05.pdf",
+      "nb": 2,
+      "crit": 0
     }
   ],
-  "derniere_execution": "2026-11-28",
+  "derniere_execution": "2026-12-05",
   "dernier_lot": [
-    "transcatheteredgetoedgerepairforsevereisolatedtricuspidregurgitationafterextendedfollowupthetrifrrandomizedclinicaltrial",
-    "genesilencertherapyintransthyretinamyloidcardiomyopathyametaanalysisofoutcomestrials",
-    "bloodpressureloweringtreatmentacrossthecardiovascularriskspectrum"
+    "effectoflongtermexerciseonarrhythmiaburdeninpatientswithnonpermanentatrialfibrillationnexafrandomisedcontrolledtrial",
+    "empagliflozinafteraorticvalvereplacementtheempavrrandomizedclinicaltrial"
   ]
 }

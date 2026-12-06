@@ -1,13 +1,12 @@
 {
- "date": "2026-11-28",
- "sujet": "Les sorties de la semaine du lundi 23 novembre",
+ "date": "2026-12-05",
+ "sujet": "Les sorties de la semaine du lundi 30 novembre",
  "rappel": false,
  "congres": "",
- "lundi": "2026-11-23",
- "nb": 3,
+ "lundi": "2026-11-30",
+ "nb": 2,
  "ancres": [
-  "transcatheter-edge-to-edge-repair-for-severe-isolated-tricuspid",
-  "gene-silencer-therapy-in-transthyretin-amyloid-cardiomyopathy-a",
-  "blood-pressure-lowering-treatment-across-the-cardiovascular-risk"
+  "effect-of-long-term-exercise-on-arrhythmia-burden-in-patients-wi",
+  "empagliflozin-after-aortic-valve-replacement-the-empavr-randomiz"
  ]
 }

@@ -238,7 +238,10 @@
     "genesilencertherapyintransthyretinamyloidcardiomyopathyametaanalysisofoutcomestrials",
     "bloodpressureloweringtreatmentacrossthecardiovascularriskspectrum",
     "effectoflongtermexerciseonarrhythmiaburdeninpatientswithnonpermanentatrialfibrillationnexafrandomisedcontrolledtrial",
-    "empagliflozinafteraorticvalvereplacementtheempavrrandomizedclinicaltrial"
+    "empagliflozinafteraorticvalvereplacementtheempavrrandomizedclinicaltrial",
+    "2026internationalliaisoncommitteeonresuscitationconsensusonsciencewithtreatmentrecommendationssummaryfromthebasiclifesupportadvancedlifesupportpediatriclifesupportneonatallifesupporteducationimplementationandteamsandfirstaidtaskforces",
+    "2026accahaaafpaanpaccpacogamaaspcpcnaguidelineontheprimarypreventionofcardiovasculardiseaseareportoftheamericancollegeofcardiologyamericanheartassociationjointcommitteeonclinicalpracticeguidelines",
+    "longtermlegacyofstatinsforprimarycardiovasculardiseasepreventioninmenthewestofscotlandcoronarypreventionstudy"
   ],
   "bulletins": [
     {
@@ -366,11 +369,17 @@
       "fichier": "bulletin-2026-12-05.pdf",
       "nb": 2,
       "crit": 0
+    },
+    {
+      "date": "2026-12-12",
+      "fichier": "bulletin-2026-12-12.pdf",
+      "nb": 2,
+      "crit": 1
     }
   ],
-  "derniere_execution": "2026-12-05",
+  "derniere_execution": "2026-12-12",
   "dernier_lot": [
-    "effectoflongtermexerciseonarrhythmiaburdeninpatientswithnonpermanentatrialfibrillationnexafrandomisedcontrolledtrial",
-    "empagliflozinafteraorticvalvereplacementtheempavrrandomizedclinicaltrial"
+    "2026accahaaafpaanpaccpacogamaaspcpcnaguidelineontheprimarypreventionofcardiovasculardiseaseareportoftheamericancollegeofcardiologyamericanheartassociationjointcommitteeonclinicalpracticeguidelines",
+    "longtermlegacyofstatinsforprimarycardiovasculardiseasepreventioninmenthewestofscotlandcoronarypreventionstudy"
   ]
 }

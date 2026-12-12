@@ -779,6 +779,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://pausecardio.fr/fiche/2026-international-liaison-committee-on-resuscitation-consensus/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://pausecardio.fr/fiche/sodium-bicarbonate-for-in-hospital-cardiac-arrest-a-randomized-c/</loc>
     <lastmod>2026-11-06</lastmod>
     <changefreq>monthly</changefreq>
@@ -951,6 +957,18 @@
   </url>
   <url>
     <loc>https://pausecardio.fr/fiche/vutrisiran-in-patients-with-transthyretin-amyloidosis-with-cardi/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://pausecardio.fr/fiche/2026-acc-aha-aafp-aanp-accp-acog-ama-aspc-pcna-guideline-on-the/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://pausecardio.fr/fiche/long-term-legacy-of-statins-for-primary-cardiovascular-disease-p/</loc>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

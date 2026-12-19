@@ -26,6 +26,12 @@
   </url>
   <!--FICHES:DEBUT-->
   <url>
+    <loc>https://pausecardio.fr/fiche/catheter-ablation-for-asymptomatic-atrial-fibrillation-the-asym/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://pausecardio.fr/fiche/effect-of-long-term-exercise-on-arrhythmia-burden-in-patients-wi/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
@@ -761,6 +767,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://pausecardio.fr/fiche/reduced-dose-intravenous-thrombolysis-for-acute-intermediate-ris/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://pausecardio.fr/fiche/prehospital-extracorporeal-life-support-in-refractory-out-of-hos/</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
@@ -859,6 +871,12 @@
   <url>
     <loc>https://pausecardio.fr/fiche/2025-concise-clinical-guidance-an-acc-expert-consensus-statement/</loc>
     <lastmod>2026-08-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://pausecardio.fr/fiche/2026-aha-acc-amssm-hrs-paces-scmr-guideline-for-the-management-o/</loc>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

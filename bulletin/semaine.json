@@ -1,12 +1,13 @@
 {
- "date": "2026-12-12",
- "sujet": "Les sorties de la semaine du lundi 7 décembre",
+ "date": "2026-12-19",
+ "sujet": "Les sorties de la semaine du lundi 14 décembre",
  "rappel": false,
  "congres": "",
- "lundi": "2026-12-07",
- "nb": 2,
+ "lundi": "2026-12-14",
+ "nb": 3,
  "ancres": [
-  "2026-acc-aha-aafp-aanp-accp-acog-ama-aspc-pcna-guideline-on-the",
-  "long-term-legacy-of-statins-for-primary-cardiovascular-disease-p"
+  "catheter-ablation-for-asymptomatic-atrial-fibrillation-the-asym",
+  "reduced-dose-intravenous-thrombolysis-for-acute-intermediate-ris",
+  "2026-aha-acc-amssm-hrs-paces-scmr-guideline-for-the-management-o"
  ]
 }

@@ -1,0 +1,31 @@
+# Application iPhone Pause Cardio — état sur l'App Store (lecture seule)
+#
+# Demande à Apple où en est la vérification de l'application et l'écrit dans le journal.
+# N'envoie, ne modifie et ne publie rien ; ne touche ni au site, ni au courriel, ni à la
+# routine. Pour actualiser : relancer la dernière exécution (gh run rerun).
+name: Appli iPhone (état App Store)
+
+on:
+  push:
+    branches: [appli-beta]
+    paths:
+      - 'appli/outils/etat-app-store.mjs'
+      - '.github/workflows/appli-etat.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  etat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+      APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node appli/outils/etat-app-store.mjs

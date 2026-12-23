@@ -118,7 +118,7 @@ réponse proposée **Non** (résumés de publications, ni diagnostic ni traiteme
 Motif unique : règle 1.4.1, l'examinateur (iPad Air 11 pouces, build 25) n'a pas trouvé les
 citations des informations médicales. « Sources » était replié en bas de la fiche. Corrigé le
 23/12/2026 : rubrique « Source » toujours visible après « En pratique », et explication dans
-Réglages. À envoyer avec la nouvelle version, sur accord de Robin :
+Réglages. Réponse envoyée et build 28 renvoyé le 23/12/2026 à 22 h 30, avec l'accord de Robin :
 
 > Hello,
 >

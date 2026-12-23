@@ -112,3 +112,27 @@ statut UE non-commerçant, prix gratuit, disponibilité 174 pays (sans la Chine 
 Reste à Robin : la déclaration « Dispositif médical réglementé » (Conformité de l'app) —
 réponse proposée **Non** (résumés de publications, ni diagnostic ni traitement) — puis l'envoi
 (« Ajouter pour vérification »), seulement sur son feu vert.
+
+## Refus du 12/12/2026 et réponse à Apple
+
+Motif unique : règle 1.4.1, l'examinateur (iPad Air 11 pouces, build 25) n'a pas trouvé les
+citations des informations médicales. « Sources » était replié en bas de la fiche. Corrigé le
+23/12/2026 : rubrique « Source » toujours visible après « En pratique », et explication dans
+Réglages. À envoyer avec la nouvelle version, sur accord de Robin :
+
+> Hello,
+>
+> Thank you for your review. We have made the citations much easier to find in the new build.
+>
+> Every article summary in the app is based on one published study or society guideline. Each summary now shows an always-visible "Source" section with the original title, the journal, the publication date and direct links (publisher page, PubMed, or the society's document). Previously this section was collapsed at the bottom of the page.
+>
+> Steps to locate the sources:
+> 1. Open the app and tap "J'ai compris" on the first-launch notice.
+> 2. On the home screen, tap any article.
+> 3. Scroll to the "Source" section, right after "En pratique" (In practice).
+> 4. Tap a link to open the cited publication. The black "Article original" button at the bottom of the screen, visible at all times, also opens it.
+>
+> The Settings tab (Réglages) also explains where the information comes from, under "Sources des informations".
+>
+> Best regards,
+> Robin Bouchau

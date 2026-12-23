@@ -46,6 +46,8 @@
     '  --pc-bas: max(env(safe-area-inset-bottom, 0px), var(--pc-bas-natif, 0px));',
     '  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-text-size-adjust: 100%; }',
     'html.pc-appli body { padding-top: var(--pc-haut); padding-bottom: calc(' + ONGLETS + 'px + var(--pc-bas)); }',
+    /* un titre sans espace (AHA/ACC/AMSSM/HRS/PACES/SCMR) se coupe au lieu d'élargir la page */
+    'html.pc-appli body { overflow-wrap: anywhere; }',
     /* bandeau opaque sous l'heure et la batterie */
     'html.pc-appli body::before { content: ""; position: fixed; top: 0; left: 0; right: 0;',
     '  height: var(--pc-haut); background: var(--page, #f9f9f7); z-index: 150; pointer-events: none; }',
@@ -252,6 +254,11 @@
     '.pc-v-actions button[aria-pressed="true"] { color: var(--brand, #d03b3b); }',
     '.pc-v-actions button[aria-pressed="true"] svg { fill: currentColor; }',
     '.pc-v-actions button.pc-v-lu[aria-pressed="true"] svg { fill: none; stroke-width: 2.4; }',
+    '.pc-v-source p { font-size: 14.5px; line-height: 1.45; margin-bottom: 8px; }',
+    '.pc-v-partie a.pc-v-lien { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px;',
+    '  box-sizing: border-box; padding: 8px 14px; margin-bottom: 8px; border: 1px solid var(--grid, #e1e0d9); border-radius: 12px;',
+    '  background: var(--surface-1, #fcfcfb); text-decoration: none; font-size: 15px; font-weight: 600; }',
+    '.pc-v-lien small { display: block; font-size: 12.5px; font-weight: 400; color: var(--text-muted, #898781); }',
     '.pc-v-orig { margin-left: auto; height: 44px; padding: 0 18px; border-radius: 22px; background: var(--text-primary, #141412);',
     '  color: var(--page, #f2f1ea) !important; text-decoration: none; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }',
     '.pc-v-orig[hidden] { display: none; }',
@@ -573,6 +580,9 @@
       + '<p class="pc-note">Les surspécialités favorites s’affichent en tête de liste. On peut aussi les épingler en touchant la punaise à droite de leur titre.</p></div>'
       + '<div class="pc-bloc"><h3>Avertissement</h3><div class="pc-carte"><div class="pc-ligne"><span class="pc-txt">'
       + AVERTISSEMENT + '</span></div></div></div>'
+      + '<div class="pc-bloc"><h3>Sources des informations</h3><div class="pc-carte"><div class="pc-ligne"><span class="pc-txt">'
+      + 'Chaque fiche résume une publication scientifique ou une recommandation de société savante. Sa référence et le lien vers '
+      + 'l’article d’origine figurent dans la fiche, rubrique « Source ».</span></div></div></div>'
       + '<div class="pc-bloc"><h3>À propos</h3><div class="pc-carte">'
       + '<div class="pc-ligne"><a href="https://pausecardio.fr/methode/">Comment Pause Cardio est fabriqué</a><span aria-hidden="true">›</span></div>'
       + '<div class="pc-ligne"><a href="https://pausecardio.fr/confidentialite/">Politique de confidentialité</a><span aria-hidden="true">›</span></div>'
@@ -938,7 +948,7 @@
   // sa fiche dans un volet qui monte du bas, sans quitter l'écran. Ordre de lecture (décision
   // du 30/11/2026) : l'accroche, le titre d'origine, la ligne revue · date · type, le résultat
   // principal, « En pratique », le résumé, puis les parties de la fiche repliées (Question clinique, Méthode,
-  // Résultats clés, Limites, Sources, Auteurs), qu'un appui déplie. Le contenu est repris tel quel de
+  // Résultats clés, Limites, Auteurs), qu'un appui déplie. La source reste toujours visible. Le contenu est repris tel quel de
   // la carte du site.
   var PLIE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" '
     + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -1031,9 +1041,17 @@
     plis = plis.filter(function (p) { return texte(p[1]); });
     var signature = fiche && fiche.querySelector('.sig');
     var liens = Array.prototype.slice.call(carte.querySelectorAll('.actions a[href^="http"]'));
-    if (liens.length) plis.push(['Sources', '<ul>' + liens.map(function (a) {
-      return '<li><a href="' + echapper(a.href) + '" target="_blank" rel="noopener">' + echapper(a.textContent.replace(/\s*↗\s*$/, '')) + '</a></li>';
-    }).join('') + '</ul>']);
+    // La source, toujours visible (règle 1.4.1 d'Apple : les informations médicales doivent
+    // citer leurs sources, faciles à trouver) : titre d'origine, revue et date, liens.
+    var repere = sub ? sub.textContent.split(' · ') : [];
+    var source = liens.length ? '<section class="pc-v-partie pc-v-source"><h3>Source</h3><p>'
+      + echapper(titre ? titre.textContent.trim().replace(/[.\s]+$/, '') + '. ' : '')
+      + '<i>' + echapper(repere[0] || '') + '</i>' + (repere[1] ? ', ' + echapper(repere[1]) : '') + '.</p>'
+      + liens.map(function (a) {
+          var site = a.hostname.replace(/^www\./, '');
+          return '<a class="pc-v-lien" href="' + echapper(a.href) + '" target="_blank" rel="noopener"><span>'
+            + echapper(a.textContent.replace(/\s*↗\s*$/, '').trim()) + '<small>' + echapper(site) + '</small></span><span aria-hidden="true">↗</span></a>';
+        }).join('') + '</section>' : '';
     plis.push(['Auteurs', '<p class="pc-v-auteurs" data-carte="' + echapper(carte.id) + '">Chargement de la liste…</p>']);
 
     var avecFr = fr && fr.textContent.trim();
@@ -1047,7 +1065,7 @@
       + '</div>'
       + '<div class="pc-v-corps">'
       + (cle && cle.textContent.trim() ? '<div class="pc-v-cle"><span>Résultat principal</span>' + cle.innerHTML + '</div>' : '')
-      + pratique + resume
+      + pratique + source + resume
       + (plis.length ? '<div class="pc-v-plis">' + plis.map(function (p) {
           return '<details class="pc-v-pli"><summary>' + echapper(p[0]) + PLIE + '</summary><div class="pc-v-partie">' + p[1] + '</div></details>';
         }).join('') + '</div>' : '')

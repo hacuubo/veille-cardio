@@ -1,3 +1,3 @@
-Nouveau dans cette version : choix du thème clair ou sombre (Réglages › Apparence), et la liste des auteurs en bas de chaque fiche (touchez « Auteurs »).
+Nouveau dans cette version : la source de chaque fiche (titre, revue, date et liens) est toujours visible, juste après « En pratique ». Correction : certains titres très longs élargissaient l'écran et coupaient Réglages et la barre du bas.
 
-Merci de tester ! Parcourez l'accueil et touchez les pastilles des surspécialités, ouvrez quelques fiches, essayez les favoris (étoile), la coche « lu » et l'onglet « Cette semaine ». Dites-nous ce qui vous plaît, ce qui vous gêne ou ce qui ne marche pas.
+Merci de tester ! Ouvrez quelques fiches, touchez un lien de la rubrique « Source », et dites-nous si quelque chose vous gêne.

@@ -41,7 +41,19 @@ function jeton() {
   return corps + '.' + sig;
 }
 
+// Juste après le traitement, Apple répond parfois « introuvable » pour une version qu'il vient
+// d'annoncer prête (23/12/2026) : on réessaie, en espaçant, sur 404 et sur les pannes passagères.
 async function appel(chemin, methode = 'GET', donnees) {
+  for (let essai = 1; ; essai++) {
+    try { return await appelSimple(chemin, methode, donnees); }
+    catch (e) {
+      if (essai >= 6 || !(e.statut === 404 || e.statut === 429 || e.statut >= 500)) throw e;
+      console.log('REESSAI dans 20 s (réponse ' + e.statut + ' d’Apple)');
+      await attente(20000);
+    }
+  }
+}
+async function appelSimple(chemin, methode, donnees) {
   const r = await fetch(API + chemin, {
     method: methode,
     headers: { Authorization: 'Bearer ' + jeton(), 'Content-Type': 'application/json' },
